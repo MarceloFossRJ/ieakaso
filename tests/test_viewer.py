@@ -1241,6 +1241,7 @@ def column_names(app: ViewerApp) -> list[str]:
     return [header.rsplit(" ", 1)[0] for header in headers(app)]
 
 
+# written out, not imported from the app: the default order is part of the spec
 DEFAULT_ORDER = ["Company", "Position", "Status", "Stage", "Verdict / score", "Location", "Analysed", "Applied", "CV"]
 
 
@@ -1253,11 +1254,11 @@ async def test_c_opens_the_columns_and_shift_right_moves_one_once_applied(root: 
         await pilot.press("c")
         await pilot.pause()
         assert isinstance(app.screen, ColumnsScreen)
-        assert app.screen.order_names() == DEFAULT_ORDER
+        assert app.screen.order == DEFAULT_ORDER
 
         await pilot.press("shift+right", "shift+right")
         await pilot.pause()
-        assert app.screen.order_names()[:3] == ["Position", "Status", "Company"]
+        assert app.screen.order[:3] == ["Position", "Status", "Company"]
         assert column_names(app) == DEFAULT_ORDER  # nothing changes before Apply
 
         await press(pilot, "apply")
@@ -1273,13 +1274,15 @@ async def test_the_move_buttons_move_the_chosen_column(root: Path):
     async with make_app(root).run_test(size=SIZE) as pilot:
         await pilot.pause()
         app = pilot.app
-        await pilot.press("c", "right", "right")
+        await pilot.press("c")
         await pilot.pause()
+        status = next(b for b in app.screen.query("#strip Button") if str(b.label) == "Status")
+        await pilot.click(status)
         await pilot.click("#move-left")
         await pilot.click("#move-left")
         await pilot.click("#move-right")
         await pilot.pause()
-        assert app.screen.order_names()[:3] == ["Company", "Status", "Position"]
+        assert app.screen.order[:3] == ["Company", "Status", "Position"]
 
         await pilot.click("#apply")
         await pilot.pause()
@@ -1306,7 +1309,7 @@ async def test_cancel_escape_and_an_unapplied_reset_change_nothing_and_reset_app
 
         await pilot.press("c")
         await press(pilot, "reset")
-        assert app.screen.order_names() == DEFAULT_ORDER
+        assert app.screen.order == DEFAULT_ORDER
         await pilot.press("escape")
         await pilot.pause()
         assert column_names(app) == moved
@@ -1369,3 +1372,40 @@ async def test_c_no_longer_opens_the_cover_letter(root: Path):
         await pilot.pause()
         assert isinstance(pilot.app.screen, ColumnsScreen)
     assert opened == []
+
+
+async def test_tab_leaves_the_strip_in_one_press_and_the_chosen_column_stays_marked(root: Path):
+    two_records(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        app = pilot.app
+        await pilot.press("c", "right", "tab")
+        await pilot.pause()
+        assert app.screen.focused.id == "apply"
+        marked = [str(b.label) for b in app.screen.query("#strip Button") if b.has_class("chosen")]
+        assert marked == ["Position"]
+
+
+async def test_the_columns_open_even_when_the_db_failed_to_load(root: Path):
+    db_file(root).parent.mkdir(parents=True)
+    db_file(root).write_text("{not json")
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        await pilot.press("c", "shift+right", "enter")
+        await pilot.pause()
+        assert column_names(pilot.app)[:2] == ["Position", "Company"]
+
+
+async def test_c_does_nothing_over_another_screen(root: Path):
+    two_records(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert isinstance(pilot.app.screen, DetailScreen)
+        await pilot.press("c")
+        await pilot.pause()
+        assert isinstance(pilot.app.screen, DetailScreen)
