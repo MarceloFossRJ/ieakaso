@@ -6,7 +6,7 @@ A Mock interview tests whether the candidate can deliver under questioning what 
 
 You run it yourself, in this conversation. The only Agent runs are the Company Researcher's (Step 3), and only when research is missing. This mode does not load the Job Application Assistant role (`ai/agents/job-application-assistant.md`).
 
-**Run from recruiter-screening.** When recruiter-screening's Step 10 offers the mock and the candidate says yes, it follows this file from Step 4 with the stage `recruiter-screening`, the Interviewer it just researched and the call length it just asked, inside its own Run: no Run start, and the Run summary as recruiter-screening says.
+**Run from recruiter-screening.** When recruiter-screening's Step 10 offers a Mock interview and the candidate says yes, it follows this file from Step 4 with the stage `recruiter-screening`, the Interviewer it just researched and the call length it just asked (so Step 4 does not ask it again), inside its own Run: no Run start, and the Run summary as recruiter-screening says.
 
 ---
 
@@ -20,7 +20,7 @@ You run it yourself, in this conversation. The only Agent runs are the Company R
 
 **`--focus "<topic>"`:** optional; one topic to drill (e.g. "why leaving").
 
-**What the Interviewer knows** (in character): only what the company has: the Job ad (`source.job_ad`), the CV version the Application was sent with (`cv_version`; its frozen Parsed CV in `input/parsed-documents/cv-versions/<version id>.md`, or `input/parsed-documents/cv.md` when the record has none), and the Cover letter (`cover_letter`) when one was written. Facts about the company: only the Job ad and the Company research.
+**What the Interviewer knows** (in character): only what the company has: the Job ad (`source.job_ad`), the CV version the Application was sent with (`cv_version`; its frozen Parsed CV in `input/parsed-documents/cv-versions/<version id>.md`, or `input/parsed-documents/cv.md` when the record has none), and the Cover letter (`cover_letter`) only when it was sent: the Application has `applied_on` set and the candidate has not said they applied without it. When unsure, ask in Step 4. Facts about the company: only the Job ad and the Company research.
 
 **What the Debrief uses:** the Application's Evidence bank, `config.yml`, the stage's prep when there is one (today the Screening prep, `screening_prep`), the Job analysis's Strengths, Weaknesses, Screener risks and Gaps to close, earlier Mock interviews of the Application (`mock_interviews`), and the candidate's answers added in this Run. Read `writing-style.md` through the writing-style skill for every rewrite. Never read any other file of the Personal knowledge base, except to write the Evidence bank in Step 2.
 
@@ -49,12 +49,12 @@ Exactly as recruiter-screening Step 2. The Debrief needs it to tell new facts fr
 Before starting, in one go where you can, with choice questions where your tool has them:
 
 1. **What they know about the Interviewer**: their role, what they read on LinkedIn, who sent the invitation. Always asked: what the candidate knows often beats the research.
-2. **Call length**: from the prep's header (`**Call:** [N] min`), else from the brief; ask only when neither gives it.
+2. **Call length**: the one recruiter-screening passed on, else the prep's header (`**Call:** [N] min`), else the brief; ask only when none gives it.
 3. **Focus**, only when the Application already has a Mock interview for the same stage and no `--focus` was given: offer by default to focus on the last Debrief's misses, while still covering the rest.
 
-1 and 3 are the candidate's plans for this mock, not facts about them: use them as given and save nothing.
+1 and 3 are the candidate's plans for this Mock interview, not facts about them: use them as given and save nothing.
 
-### Step 5: The mock
+### Step 5: Play the Interviewer
 
 Plan it before the first line, then stay in character until it ends.
 
@@ -78,7 +78,7 @@ Press hardest where the evidence is thin: the Job analysis's Screener risks and 
 
 ### Step 6: The Debrief
 
-Break character and give the Debrief in chat, in the Mock interview's Debrief format (Step 7):
+Break character and give the Debrief in chat, in the Mock interview's Debrief format (Step 7). Open it with the Company research date used (or "none") and, when the stage had no prep, that the Mock interview ran without one:
 
 - **What landed:** specific answers, quoted briefly.
 - **What was too long or missed:** each with what to do instead.
@@ -122,6 +122,8 @@ Write `output/applications/<id>/<id>_mock-interview-<nn>.md`, `<nn>` being the n
 ### Verdict
 ### One rewrite
 > [...]
+### New facts
+[Each fact said that isn't on file, one per line, and whether it was added; or "None".]
 
 ## Follow-ups done
 
@@ -141,7 +143,7 @@ uv run python -m ieakaso.tracker add-contact <id> --type <recruiter|hiring_manag
 
 ### Step 9: Report in chat
 
-The file path, the verdict, the one rewrite, and what is left to settle before the real interview (facts the candidate didn't add, questions the mock raised). Offer another Mock interview focused on the misses. Then the Run summary (see the router), as the last thing you print. Follow-ups stay in the same Run: after each one, show the Run summary again.
+The file path, the verdict, the one rewrite, and what is left to settle before the real interview (facts the candidate didn't add, questions the Mock interview raised). Offer another Mock interview focused on the misses. Then the Run summary (see the router), as the last thing you print. Follow-ups stay in the same Run: after each one, show the Run summary again.
 
 ---
 

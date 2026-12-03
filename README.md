@@ -127,7 +127,7 @@ To practise any interview, as often as you like:
 /ieakaso mock-interview <application-id> "<interviewer name>" [<interviewer linkedin url>] [recruiter-screening | hiring-manager | "<a short brief>"] [--focus "<topic>"]
 ```
 
-It plays the interviewer, one question at a time, and stays in character until the end. The interviewer knows only what the company has, the job ad, the CV you sent and your cover letter, and says nothing about the company that the job ad and the company research don't support. A recruiter screening presses on your pitch, why you are leaving, logistics and salary; a hiring-manager interview goes deep on two or three of your examples until a result or a number comes out. It first asks what you know about the interviewer, and the call length when your prep doesn't give it. Then it gives an honest debrief: what landed, what was too long, how long each answer ran, what the interviewer would write down, a verdict (would advance, borderline, would not advance) and one rewrite. Facts you said that aren't in your files are offered one at a time, and added only if you say so; the debrief's rewrites go into your prep only if you say so. Each mock is saved as `<id>_mock-interview-01.md`, `02`, and so on, with the full transcript, and the next one offers to focus on the last one's misses.
+It plays the interviewer, one question at a time, and stays in character until the end. The interviewer knows only what the company has, the job ad, the CV you sent and your cover letter, and says nothing about the company that the job ad and the company research don't support. A recruiter screening presses on your pitch, why you are leaving, logistics and salary; a hiring-manager interview goes deep on two or three of your examples until a result or a number comes out. It first asks what you know about the interviewer, and the call length when your prep doesn't give it. Then it gives an honest debrief: what landed, what was too long, how long each answer ran, what the interviewer would write down, a verdict (would advance, borderline, would not advance) and one rewrite. Facts you said that aren't in your files are offered one at a time, and added only if you say so; the debrief's rewrites go into your prep only if you say so. Each mock interview is saved as `<id>_mock-interview-01.md`, `02`, and so on, with the full transcript, and the next one offers to focus on the last one's misses.
 
 The first runs are rough. It does not know you yet.
 Talk to it: what you want, what you refuse.
@@ -184,7 +184,7 @@ Ieakaso learns from every application it follows and folds what it learns back i
 
 ## Roadmap
 
-- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`recruiter-screening`), and any stage can be practised (`mock-interview`); preps for the hiring-manager and later rounds are next.
+- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`recruiter-screening`), and any stage can be practised (`mock-interview`); preps for the hiring-manager and later stages are next.
 - **Still open?** Check that a job ad is still live, and spot reposts, before you write a word.
 - **Richer fit score.** Score the position against your LinkedIn profile too. You can override the score.
 - **CV and form answers.** Rewrite the CV for each job ad and draft answers for every field of the application form.

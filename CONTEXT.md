@@ -255,5 +255,5 @@ A practice run of one Interview stage of an Application, in which Ieakaso plays 
 _Avoid_: mock, mock screening, practice interview, simulation
 
 **Debrief**:
-The assessment that closes a Mock interview: what landed, what was too long or missed, what the Interviewer would write down, one rewrite, and a verdict of would advance, borderline, or would not advance. It never gives a numeric score.
+The closing part of a Mock interview: what landed, what was too long or missed, what the Interviewer would write down, one rewrite, and a verdict of would advance, borderline, or would not advance. It never gives a numeric score.
 _Avoid_: feedback, report, assessment, score

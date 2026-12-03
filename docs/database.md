@@ -206,7 +206,7 @@ The tracker reads version 7, and upgrades older files when it loads them. Versio
 
 ## When job-analyzer runs again
 
-A later Job analysis of an existing Application updates `analysis` and fills fields that are still empty. It never overwrites a value that's already there, and never touches `status`, `stage`, `stages`, `contacts`, `notes`, `salary_expectation`, `personal_motivation`, `evidence_bank`, `screening_prep` or `mock_interviews` (job-analyzer's bank step sets that one itself, with `set-evidence-bank`).
+A later Job analysis of an existing Application updates `analysis` and fills fields that are still empty. It never overwrites a value that's already there, and never touches `status`, `stage`, `stages`, `contacts`, `notes`, `salary_expectation`, `personal_motivation`, `evidence_bank`, `screening_prep` or `mock_interviews` (job-analyzer's bank step sets `evidence_bank` itself, with `set-evidence-bank`).
 
 ## How the tracker treats the file
 
