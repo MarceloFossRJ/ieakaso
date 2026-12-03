@@ -31,7 +31,7 @@ def test_upsert_from_the_json_argument_creates_the_db_and_the_record(root: Path)
     assert (code, err) == (0, "")
     assert out == f"created {ID}\n"
     data = json.loads(db_file(root).read_text())
-    assert data["meta"] == {"schema_version": 6}
+    assert data["meta"] == {"schema_version": 7}
     assert data["records"][0]["status"] == "lead"
 
 
@@ -167,6 +167,23 @@ def test_set_screening_prep_exits_4_for_an_unknown_id_and_1_for_a_bad_path(root:
     assert run(root, "set-screening-prep", ID, "/abs.md")[0] == 1
 
 
+def test_add_mock_interview_appends_each_path_once(root: Path):
+    write_db(db_file(root), lead())
+    first, second = f"{FOLDER}/{ID}_mock-interview-01.md", f"{FOLDER}/{ID}_mock-interview-02.md"
+
+    assert run(root, "add-mock-interview", ID, first)[:2] == (0, f"mock interview added to {ID}\n")
+    assert run(root, "add-mock-interview", ID, second)[:2] == (0, f"mock interview added to {ID}\n")
+    assert run(root, "add-mock-interview", ID, first)[:2] == (0, f"mock interview already on {ID}\n")
+    assert json.loads(db_file(root).read_text())["records"][0]["mock_interviews"] == [first, second]
+
+
+def test_add_mock_interview_exits_4_for_an_unknown_id_and_1_for_a_bad_path(root: Path):
+    write_db(db_file(root), lead())
+
+    assert run(root, "add-mock-interview", "nope", "a.md")[0] == 4
+    assert run(root, "add-mock-interview", ID, "../outside.md")[0] == 1
+
+
 def test_add_contact_adds_it_once(root: Path):
     write_db(db_file(root), lead())
     argv = (
@@ -238,7 +255,15 @@ def test_a_version_1_db_is_backfilled_from_the_repo_and_saved_as_version_5(root:
         {
             k: v
             for k, v in rec.items()
-            if k not in ("company_research", "cv_version", "personal_motivation", "evidence_bank", "screening_prep")
+            if k
+            not in (
+                "company_research",
+                "cv_version",
+                "personal_motivation",
+                "evidence_bank",
+                "screening_prep",
+                "mock_interviews",
+            )
         },
         version=1,
     )
@@ -248,7 +273,7 @@ def test_a_version_1_db_is_backfilled_from_the_repo_and_saved_as_version_5(root:
     code, _, _ = run(root, "set-cover-letter", ID, f"{FOLDER}/{ID}_cover-letter.md")
 
     data = json.loads(db_file(root).read_text())
-    assert code == 0 and data["meta"] == {"schema_version": 6}
+    assert code == 0 and data["meta"] == {"schema_version": 7}
     assert data["records"][0]["company_research"] == rec["company_research"]
 
 

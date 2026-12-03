@@ -6,7 +6,7 @@ from typing import Any
 
 from ieakaso.tracker.errors import InvalidRecordError
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 STATUSES = ("lead", "desisted", "applied", "no_answer", "interviewing", "offer", "not_selected")
 CLOSED_STATUSES = ("desisted", "not_selected")
 # The display order of the statuses: open ones in their usual sequence, then the closed ones.
@@ -34,6 +34,7 @@ RECORD_KEYS = (
     "company_research",
     "evidence_bank",
     "screening_prep",
+    "mock_interviews",
     "source",
     "contacts",
     "notes",
@@ -156,6 +157,12 @@ def problems(record: Any) -> list[str]:
     for key in ("cover_letter", "company_research", "evidence_bank", "screening_prep"):
         if key in record and get(key) is not None and not _is_path(get(key)):
             out.append(f"{key} must be a repo-relative path or null")
+    if "mock_interviews" in record:
+        mocks = get("mock_interviews")
+        if not (isinstance(mocks, list) and all(_is_path(path) for path in mocks)):
+            out.append("mock_interviews must be a list of repo-relative paths")
+        elif len(set(mocks)) != len(mocks):
+            out.append("mock_interviews must not list a path twice")
 
     _analysis(get("analysis"), "analysis" in record, out)
     _location(get("location"), "location" in record, out)

@@ -49,7 +49,7 @@ def upsert_from_analysis(db: Db, payload: dict, today: date) -> tuple[dict, bool
 
     The re-run rule (docs/database.md): an existing record gets the new `analysis` and its still-empty fields filled;
     nothing already there is overwritten, and status, stage, stages, contacts, notes, salary_expectation,
-    personal_motivation, evidence_bank and screening_prep stay.
+    personal_motivation, evidence_bank, screening_prep and mock_interviews stay.
     """
     if not isinstance(payload, dict):
         raise InvalidRecordError("the Job analysis payload must be a JSON object")
@@ -89,6 +89,7 @@ def upsert_from_analysis(db: Db, payload: dict, today: date) -> tuple[dict, bool
             "company_research": None,
             "evidence_bank": None,
             "screening_prep": None,
+            "mock_interviews": [],
             "source": {**incoming["source"], "form_url": None},
             "contacts": copy.deepcopy(payload.get("contacts") or []),
             "notes": "",
@@ -158,6 +159,19 @@ def set_evidence_bank(db: Db, record_id: str, path: str) -> dict:
 
 def set_screening_prep(db: Db, record_id: str, path: str) -> dict:
     return _set_path(db, record_id, "screening_prep", path)
+
+
+def add_mock_interview(db: Db, record_id: str, path: str) -> tuple[dict, bool]:
+    """Append a Mock interview's path to an Application, unless it is already there.
+
+    Returns the record and whether the path was added.
+    """
+    record = get_record(db, record_id)
+    if path in record["mock_interviews"]:
+        return record, False
+    new = copy.deepcopy(record)
+    new["mock_interviews"].append(path)
+    return replace_record(record, new), True
 
 
 def _same_linkedin(a: str | None, b: str | None) -> bool:

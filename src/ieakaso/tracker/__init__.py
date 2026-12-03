@@ -20,6 +20,7 @@ from ieakaso.tracker.errors import (
 from ieakaso.tracker.ops import (
     EDIT_KEYS,
     add_contact,
+    add_mock_interview,
     no_answer_suggestions,
     set_company_research,
     set_cover_letter,
@@ -61,6 +62,7 @@ __all__ = [
     "TrackerError",
     "add_contact",
     "add_cv_version",
+    "add_mock_interview",
     "current_cv_version",
     "describe_cv_version",
     "fits_application",

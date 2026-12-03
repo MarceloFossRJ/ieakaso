@@ -119,7 +119,15 @@ When a recruiter calls you back, prepare the screening call:
 /ieakaso recruiter-screening <application-id> "<interviewer name>" [<interviewer linkedin url>]
 ```
 
-The interviewer is the person on the call: a talent acquisition manager at the company or a recruiter at an agency. They don't decide; they decide what to write down and pass on. So the screening prep, `<id>_screening-prep.md`, is built to make you easy to represent: the three things they must be able to repeat, who they are (only public, professional facts; their LinkedIn page is never opened), a minute-by-minute plan, your opening pitch, the gap most likely to end the process with a script that names it honestly, the logistics to volunteer, the salary ask with market benchmarks, questions to ask, a company cheat sheet with the problem nobody advertises, and how to close. Every line you would say is drafted in your voice, from the application's evidence bank only. It first asks the call length, what worries you, what you will ask for (anchored on your salary expectation when you entered one), and your notice period; facts about you are added to your files only if you say so. It adds the interviewer to the application's contacts and offers to set the status to Interviewing. Then it offers a mock screening: it plays the interviewer, pushes on your weak spots, and ends with an honest debrief. A new run replaces the prep; changes you ask for in the same conversation edit it. The application needs a job analysis first.
+The interviewer is the person on the call: a talent acquisition manager at the company or a recruiter at an agency. They don't decide; they decide what to write down and pass on. So the screening prep, `<id>_screening-prep.md`, is built to make you easy to represent: the three things they must be able to repeat, who they are (only public, professional facts; their LinkedIn page is never opened), a minute-by-minute plan, your opening pitch, the gap most likely to end the process with a script that names it honestly, the logistics to volunteer, the salary ask with market benchmarks, questions to ask, a company cheat sheet with the problem nobody advertises, and how to close. Every line you would say is drafted in your voice, from the application's evidence bank only. It first asks the call length, what worries you, what you will ask for (anchored on your salary expectation when you entered one), and your notice period; facts about you are added to your files only if you say so. It adds the interviewer to the application's contacts and offers to set the status to Interviewing. Then it offers a mock interview of the screening (below). A new run replaces the prep; changes you ask for in the same conversation edit it. The application needs a job analysis first.
+
+To practise any interview, as often as you like:
+
+```
+/ieakaso mock-interview <application-id> "<interviewer name>" [<interviewer linkedin url>] [recruiter-screening | hiring-manager | "<a short brief>"] [--focus "<topic>"]
+```
+
+It plays the interviewer, one question at a time, and stays in character until the end. The interviewer knows only what the company has, the job ad, the CV you sent and your cover letter, and says nothing about the company that the job ad and the company research don't support. A recruiter screening presses on your pitch, why you are leaving, logistics and salary; a hiring-manager interview goes deep on two or three of your examples until a result or a number comes out. It first asks what you know about the interviewer, and the call length when your prep doesn't give it. Then it gives an honest debrief: what landed, what was too long, how long each answer ran, what the interviewer would write down, a verdict (would advance, borderline, would not advance) and one rewrite. Facts you said that aren't in your files are offered one at a time, and added only if you say so; the debrief's rewrites go into your prep only if you say so. Each mock is saved as `<id>_mock-interview-01.md`, `02`, and so on, with the full transcript, and the next one offers to focus on the last one's misses.
 
 The first runs are rough. It does not know you yet.
 Talk to it: what you want, what you refuse.
@@ -176,7 +184,7 @@ Ieakaso learns from every application it follows and folds what it learns back i
 
 ## Roadmap
 
-- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`recruiter-screening`); the hiring-manager and later rounds are next.
+- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`recruiter-screening`), and any stage can be practised (`mock-interview`); preps for the hiring-manager and later rounds are next.
 - **Still open?** Check that a job ad is still live, and spot reposts, before you write a word.
 - **Richer fit score.** Score the position against your LinkedIn profile too. You can override the score.
 - **CV and form answers.** Rewrite the CV for each job ad and draft answers for every field of the application form.
