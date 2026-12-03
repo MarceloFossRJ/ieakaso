@@ -6,7 +6,7 @@ from typing import Any
 
 from ieakaso.tracker.errors import InvalidRecordError
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 STATUSES = ("lead", "desisted", "applied", "no_answer", "interviewing", "offer", "not_selected")
 CLOSED_STATUSES = ("desisted", "not_selected")
 # The display order of the statuses: open ones in their usual sequence, then the closed ones.
@@ -33,7 +33,7 @@ RECORD_KEYS = (
     "cover_letter",
     "company_research",
     "evidence_bank",
-    "screening_prep",
+    "preps",
     "mock_interviews",
     "source",
     "contacts",
@@ -47,10 +47,13 @@ SOURCE_KEYS = ("board", "board_url", "form_url", "job_ad")
 LOCATION_KEYS = ("city", "country")
 SALARY_KEYS = ("period", "min", "max", "currency")
 CONTACT_KEYS = ("contact_type", "name", "linkedin_url", "email")
+PREP_KEYS = ("stage", "path")
+RECRUITER_SCREENING = "recruiter-screening"  # the stage of the Screening prep, the only prep before schema 8
 
 _SNAKE = re.compile(r"[a-z][a-z0-9_]*")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
+_STAGE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 _CV_VERSION_ID = re.compile(r"cv_\d{4}-\d{2}-\d{2}(_[2-9]|_[1-9]\d+)?")
 
 
@@ -154,7 +157,7 @@ def problems(record: Any) -> list[str]:
         and not _is_text(get("personal_motivation"))
     ):
         out.append("personal_motivation must be non-empty text or null")
-    for key in ("cover_letter", "company_research", "evidence_bank", "screening_prep"):
+    for key in ("cover_letter", "company_research", "evidence_bank"):
         if key in record and get(key) is not None and not _is_path(get(key)):
             out.append(f"{key} must be a repo-relative path or null")
     if "mock_interviews" in record:
@@ -163,6 +166,8 @@ def problems(record: Any) -> list[str]:
             out.append("mock_interviews must be a list of repo-relative paths")
         elif len(set(mocks)) != len(mocks):
             out.append("mock_interviews must not list a path twice")
+    if "preps" in record:
+        _preps(get("preps"), out)
 
     _analysis(get("analysis"), "analysis" in record, out)
     _location(get("location"), "location" in record, out)
@@ -170,6 +175,25 @@ def problems(record: Any) -> list[str]:
     _source(get("source"), "source" in record, out)
     _contacts(get("contacts"), "contacts" in record, out)
     return out
+
+
+def _is_stage_name(value: Any) -> bool:
+    """An Interview stage as a prep names it: lowercase words joined by hyphens, e.g. `recruiter-screening`."""
+    return isinstance(value, str) and bool(_STAGE.fullmatch(value))
+
+
+def _preps(value: Any, out: list[str]) -> None:
+    if not isinstance(value, list):
+        out.append("preps must be a list of {stage, path}")
+        return
+    for prep in value:
+        if not (isinstance(prep, dict) and set(prep) == set(PREP_KEYS)):
+            out.append("preps entries must be {stage, path}")
+        elif not _is_stage_name(prep["stage"]) or not _is_path(prep["path"]):
+            out.append(f"prep {prep} needs a lowercase-hyphenated stage and a repo-relative path")
+    stages = [prep.get("stage") for prep in value if isinstance(prep, dict)]
+    if len(set(map(str, stages))) != len(stages):
+        out.append("preps must not list a stage twice")
 
 
 def _analysis(value: Any, present: bool, out: list[str]) -> None:

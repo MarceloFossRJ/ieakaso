@@ -657,7 +657,7 @@ async def test_read_only_fields_have_no_inputs(root: Path):
             "job_ad",
             "cover_letter",
             "company_research",
-            "screening_prep",
+            "preps",
             "personal_motivation",
         }
         text = " ".join(str(w.render()) for w in pilot.app.screen.query(Static))
@@ -781,7 +781,7 @@ def with_files(root: Path, *rec: dict) -> None:
     write_db(db_file(root), *rec)
     for item in rec:
         paths = (item["source"]["job_ad"], item["analysis"]["doc"], item["cover_letter"], item["company_research"])
-        for rel in (*paths, item["screening_prep"]):
+        for rel in (*paths, *(prep["path"] for prep in item["preps"])):
             if rel:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text("x")

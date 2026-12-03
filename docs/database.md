@@ -9,7 +9,7 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
 - **One record per Application.** The candidate applies at most once per Application. Two Job ads joined through `**Also at:**` are still one record.
 - **Records are created only by modes.** job-analyzer creates a record as `lead`. The viewer edits records; it never creates or deletes them.
 - **CV versions are created only by the CV parser.** It captures each new Source CV (`docs/adr/0005-cv-versions.md`). They are never changed or deleted, except for the label, which the candidate edits in the viewer. A record holds the ID of the CV version its application was sent with.
-- **No text, only paths.** The ad, the Job analysis, the Cover letter, the Company research and the Screening prep stay in `output/applications/<id>/`; the db holds their paths, relative to the repo root.
+- **No text, only paths.** The ad, the Job analysis, the Cover letter, the Company research and the Interview preps stay in `output/applications/<id>/`; the db holds their paths, relative to the repo root.
 - **Nothing derived is stored.** Counts by status or stage are computed when needed, and so is the current CV version.
 - **Keys are snake_case.** Dates are `yyyy-mm-dd`. A value not known yet is `null`.
 
@@ -17,7 +17,7 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
 
 ```jsonc
 {
-  "meta": { "schema_version": 7 },
+  "meta": { "schema_version": 8 },
   "cv_versions": [
     {
       "id": "cv_2026-10-01",
@@ -63,7 +63,7 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
       "cover_letter": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_cover-letter.md",
       "company_research": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_company-research.md",
       "evidence_bank": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_evidence-bank.md",
-      "screening_prep": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_screening-prep.md",
+      "preps": [{ "stage": "recruiter-screening", "path": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_screening-prep.md" }],
       "mock_interviews": [
         "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_mock-interview-01.md"
       ],
@@ -86,13 +86,13 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
 
 ## Fields
 
-"Written by" says who sets the field: **analyzer** (the job-analyzer mode, including its Company research step), **cover-letter** (the cover-letter mode), **recruiter-screening** (the recruiter-screening mode), **candidate** (in the viewer) or **tracker** (automatically). Fields marked "no" in the Editable column are shown in the viewer but can't be changed there.
+"Written by" says who sets the field: **analyzer** (the job-analyzer mode, including its Company research step), **cover-letter** (the cover-letter mode), **interview-prep** (the interview-prep mode), **candidate** (in the viewer) or **tracker** (automatically). Fields marked "no" in the Editable column are shown in the viewer but can't be changed there.
 
 ### `meta`
 
 | Field | Type | Written by | Meaning |
 |---|---|---|---|
-| `schema_version` | integer | tracker | Version of this model. Currently `7`; see [Schema versions](#schema-versions). |
+| `schema_version` | integer | tracker | Version of this model. Currently `8`; see [Schema versions](#schema-versions). |
 
 ### `cv_versions[]`
 
@@ -115,7 +115,7 @@ The **current version** is the most recently captured one that is not a Tailored
 | `id` | string | analyzer | no | The Application ID, `<company>_<position>_<yyyy-mm-dd>` in lowercase kebab-case, with an optional extra word after a collision. Never changes. |
 | `company` | string | analyzer | yes | The company, as named in the Job ad. |
 | `position` | string | analyzer | yes | The Position, as named in the Job ad. |
-| `status` | enum | analyzer, recruiter-screening, candidate | yes | The Application status; see [Statuses](#statuses). New records start as `lead`. Any status can be changed to any other. recruiter-screening sets `interviewing` only when the candidate says yes (`set-status`). |
+| `status` | enum | analyzer, interview-prep, candidate | yes | The Application status; see [Statuses](#statuses). New records start as `lead`. Any status can be changed to any other. interview-prep sets `interviewing` only when the candidate says yes (`set-status`). |
 | `status_history` | list | tracker | no | Every status the record has had, oldest first: `{status, on}`. A change of `status` appends an entry. |
 | `stage` | integer | candidate | yes | The current Interview stage: `0` before the interview process starts, otherwise a 1-based position in `stages`. Never more than the number of `stages`. |
 | `stages` | list | candidate | yes | The company's interview process, in order: `{name, description}`. Empty until the candidate learns it. |
@@ -128,10 +128,10 @@ The **current version** is the most recently captured one that is not a Tailored
 | `cover_letter` | path or `null` | cover-letter | no | The kept Cover letter draft. |
 | `company_research` | path or `null` | analyzer | no | The Company research, `<id>_company-research.md`. Set when job-analyzer writes or reuses the report; left as it is when the research is skipped or fails. |
 | `evidence_bank` | path or `null` | analyzer, cover-letter | no | The Evidence bank, `<id>_evidence-bank.md`; see Evidence bank in `CONTEXT.md`. Set by `set-evidence-bank` when job-analyzer's bank step writes it, from job-analyzer or from cover-letter (a changed source file, or an Application analysed before version 5); `null` until then. `upsert` never touches it. |
-| `screening_prep` | path or `null` | recruiter-screening | no | The Screening prep, `<id>_screening-prep.md`; see Screening prep in `CONTEXT.md`. Set by `set-screening-prep` when recruiter-screening writes it; a rerun of that mode overwrites the file and keeps the path. `null` until then. `upsert` never touches it. |
+| `preps` | list | interview-prep | no | The Application's Interview preps, at most one per Interview stage: `{stage, path}`, the stage in lowercase words joined by hyphens (`recruiter-screening`) and the path of the file its stage file names (e.g. `<id>_screening-prep.md`); see Interview prep in `CONTEXT.md`. Set by `set-prep` when interview-prep writes one; a rerun for the same stage overwrites the file and keeps its entry. `[]` until then. `upsert` never touches it. |
 | `mock_interviews` | list of paths | mock-interview | no | The Application's Mock interviews, `<id>_mock-interview-<nn>.md`, oldest first; see Mock interview in `CONTEXT.md`. `add-mock-interview` appends one when the mock-interview mode writes it, and skips a path already listed. `[]` until then. `upsert` never touches it. |
 | `source` | object | analyzer, candidate | partly | Where the ad was found and where to apply; see below. |
-| `contacts` | list | analyzer, recruiter-screening, candidate | yes | People at the company or agency; see below. The analyzer adds one only when the ad names a person; recruiter-screening adds the Interviewer with `add-contact`, which skips a contact already there. |
+| `contacts` | list | analyzer, interview-prep, candidate | yes | People at the company or agency; see below. The analyzer adds one only when the ad names a person; interview-prep adds the Interviewer with `add-contact`, which skips a contact already there. |
 | `notes` | string | candidate | yes | Free text, e.g. why the candidate desisted. |
 | `cv_version` | CV version ID or `null` | tracker, CV parser, candidate | yes (picker) | The CV version the application was sent with. Filled with the current version when `status` becomes `applied` and it is empty (the same rule as `applied_on`); set to a Tailored CV when the parser captures one for this Application. The candidate can change it in the viewer and explains why in `notes`. `null` for a Lead. A Tailored CV can only be set on its own Application. |
 | `personal_motivation` | string or `null` | cover-letter | no (shown read-only) | The candidate's own reason for wanting this Application's Job ad, in their own words, trimmed; see Personal motivation in `CONTEXT.md`. At most one per Application. Written by `set-personal-motivation` when the candidate gives or replaces one in the cover-letter mode, and set back to `null` by `set-personal-motivation --clear` when the candidate chooses Remove there; `null` when there is none. The viewer shows it and never edits it; job-analyzer never touches it. |
@@ -201,12 +201,13 @@ Where statuses are listed in order (the viewer sorts its Status column this way)
 | 5 | Adds the record's `evidence_bank`. |
 | 6 | Adds the record's `screening_prep`. |
 | 7 | Adds the record's `mock_interviews`. |
+| 8 | Replaces the record's `screening_prep` with `preps`. |
 
-The tracker reads version 7, and upgrades older files when it loads them. Version 1: every record gets `company_research`, set to `output/applications/<id>/<id>_company-research.md` when that file exists and `null` otherwise. Version 2: `cv_versions` is `[]` and every record's `cv_version` is `null`; the CV parser then captures the Source CV lying in `input/candidate/documents/cv/` as the first CV version and gives it to every record with `applied_on` set (Leads stay `null`). Version 3: every record's `personal_motivation` is `null`. Version 4: every record's `evidence_bank` is `null`; cover-letter writes the bank when it next runs for the Application. Version 5: every record's `screening_prep` is `null`. Version 6: every record's `mock_interviews` is `[]`. Loading writes nothing; the next save writes the file as version 7. Any other version is refused and left alone.
+The tracker reads version 8, and upgrades older files when it loads them. Version 1: every record gets `company_research`, set to `output/applications/<id>/<id>_company-research.md` when that file exists and `null` otherwise. Version 2: `cv_versions` is `[]` and every record's `cv_version` is `null`; the CV parser then captures the Source CV lying in `input/candidate/documents/cv/` as the first CV version and gives it to every record with `applied_on` set (Leads stay `null`). Version 3: every record's `personal_motivation` is `null`. Version 4: every record's `evidence_bank` is `null`; cover-letter writes the bank when it next runs for the Application. Version 5: every record's `screening_prep` is `null`. Version 6: every record's `mock_interviews` is `[]`. Version 7: a record's `screening_prep` moves into `preps` as `{stage: "recruiter-screening", path}`, and `preps` is `[]` when it was `null`. Loading writes nothing; the next save writes the file as version 8. Any other version is refused and left alone.
 
 ## When job-analyzer runs again
 
-A later Job analysis of an existing Application updates `analysis` and fills fields that are still empty. It never overwrites a value that's already there, and never touches `status`, `stage`, `stages`, `contacts`, `notes`, `salary_expectation`, `personal_motivation`, `evidence_bank`, `screening_prep` or `mock_interviews` (job-analyzer's bank step sets `evidence_bank` itself, with `set-evidence-bank`).
+A later Job analysis of an existing Application updates `analysis` and fills fields that are still empty. It never overwrites a value that's already there, and never touches `status`, `stage`, `stages`, `contacts`, `notes`, `salary_expectation`, `personal_motivation`, `evidence_bank`, `preps` or `mock_interviews` (job-analyzer's bank step sets `evidence_bank` itself, with `set-evidence-bank`).
 
 ## How the tracker treats the file
 

@@ -1,5 +1,5 @@
 """`uv run python -m ieakaso.tracker upsert [--json <payload>] | set-cover-letter <id> <path>
-| set-company-research <id> <path> | set-evidence-bank <id> <path> | set-screening-prep <id> <path>
+| set-company-research <id> <path> | set-evidence-bank <id> <path> | set-prep <id> <stage> <path>
 | add-contact <id> --type <contact type> --name <name> [--linkedin <url>] [--email <email>]
 | add-mock-interview <id> <path>
 | set-status <id> <status> | show <id> | cv-versions | applications | set-cv-version <id> <version id|none>
@@ -10,7 +10,8 @@ upsert: create or update the record of a Job analysis; the JSON payload comes fr
 set-cover-letter: set a record's Cover letter path.
 set-company-research: set a record's Company research path.
 set-evidence-bank: set a record's Evidence bank path.
-set-screening-prep: set a record's Screening prep path.
+set-prep: set the path of a record's Interview prep for one stage (e.g. `recruiter-screening`), replacing that
+stage's path when it has one. Prints `<stage> prep set for <id>`.
 add-contact: append a contact to a record. Prints `added contact to <id>`, or `contact already on <id>` when a contact
 with the same name or LinkedIn URL is there (nothing changes then).
 add-mock-interview: append a Mock interview's path to a record. Prints `mock interview added to <id>`, or
@@ -28,7 +29,7 @@ stdin must not be a terminal). Prints `personal motivation set for <id>:` and th
 personal-motivation: print an Application's Personal motivation, or nothing when there is none.
 Capturing a CV version is the CV parser's job (it imports `add_cv_version`); there is no command for it.
 
-Exit codes: 0 done, 1 invalid payload or path, 2 db/ieakaso_db.json is not valid JSON (it is left alone),
+Exit codes: 0 done, 1 invalid payload, stage or path, 2 db/ieakaso_db.json is not valid JSON (it is left alone),
 3 the file changed while the command ran (run it again), 4 no tracked Application has that ID.
 The message for exits 1-4 goes to stderr. The tracker never sends data anywhere.
 """
@@ -51,7 +52,7 @@ from ieakaso.tracker.ops import (
     set_cover_letter,
     set_evidence_bank,
     set_personal_motivation,
-    set_screening_prep,
+    set_prep,
     set_status,
     upsert_from_analysis,
 )
@@ -92,9 +93,10 @@ def main(
     bank = commands.add_parser("set-evidence-bank", help="set the Evidence bank path of a record")
     bank.add_argument("id", help="the Application ID")
     bank.add_argument("path", help="the Evidence bank, relative to the repo root")
-    prep = commands.add_parser("set-screening-prep", help="set the Screening prep path of a record")
+    prep = commands.add_parser("set-prep", help="set the Interview prep path of a record for one stage")
     prep.add_argument("id", help="the Application ID")
-    prep.add_argument("path", help="the Screening prep, relative to the repo root")
+    prep.add_argument("stage", help="the Interview stage, e.g. recruiter-screening or hiring-manager")
+    prep.add_argument("path", help="the Interview prep, relative to the repo root")
     contact = commands.add_parser("add-contact", help="add a contact to a record, unless it is already there")
     contact.add_argument("id", help="the Application ID")
     contact.add_argument("--type", required=True, help="recruiter, hiring_manager, referral or other")
@@ -168,9 +170,9 @@ def main(
         elif args.command == "set-cover-letter":
             set_cover_letter(db, args.id, args.path)
             message = f"cover letter set for {args.id}"
-        elif args.command == "set-screening-prep":
-            set_screening_prep(db, args.id, args.path)
-            message = f"screening prep set for {args.id}"
+        elif args.command == "set-prep":
+            set_prep(db, args.id, args.stage, args.path)
+            message = f"{args.stage} prep set for {args.id}"
         elif args.command == "add-contact":
             _, added = add_contact(db, args.id, args.type, args.name, args.linkedin, args.email)
             if not added:

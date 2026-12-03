@@ -49,7 +49,7 @@ def upsert_from_analysis(db: Db, payload: dict, today: date) -> tuple[dict, bool
 
     The re-run rule (docs/database.md): an existing record gets the new `analysis` and its still-empty fields filled;
     nothing already there is overwritten, and status, stage, stages, contacts, notes, salary_expectation,
-    personal_motivation, evidence_bank, screening_prep and mock_interviews stay.
+    personal_motivation, evidence_bank, preps and mock_interviews stay.
     """
     if not isinstance(payload, dict):
         raise InvalidRecordError("the Job analysis payload must be a JSON object")
@@ -88,7 +88,7 @@ def upsert_from_analysis(db: Db, payload: dict, today: date) -> tuple[dict, bool
             "cover_letter": None,
             "company_research": None,
             "evidence_bank": None,
-            "screening_prep": None,
+            "preps": [],
             "mock_interviews": [],
             "source": {**incoming["source"], "form_url": None},
             "contacts": copy.deepcopy(payload.get("contacts") or []),
@@ -157,8 +157,21 @@ def set_evidence_bank(db: Db, record_id: str, path: str) -> dict:
     return _set_path(db, record_id, "evidence_bank", path)
 
 
-def set_screening_prep(db: Db, record_id: str, path: str) -> dict:
-    return _set_path(db, record_id, "screening_prep", path)
+def prep_of(record: dict, stage: str) -> dict | None:
+    """The record's Interview prep entry, `{stage, path}`, for one stage, or None when it has none."""
+    return next((prep for prep in record["preps"] if prep["stage"] == stage), None)
+
+
+def set_prep(db: Db, record_id: str, stage: str, path: str) -> dict:
+    """Set the path of an Application's Interview prep for one stage: replaced in place when the stage has one."""
+    record = get_record(db, record_id)
+    new = copy.deepcopy(record)
+    prep = prep_of(new, stage)
+    if prep is None:
+        new["preps"].append({"stage": stage, "path": path})
+    else:
+        prep["path"] = path
+    return replace_record(record, new)
 
 
 def add_mock_interview(db: Db, record_id: str, path: str) -> tuple[dict, bool]:

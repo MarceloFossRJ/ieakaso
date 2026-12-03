@@ -9,7 +9,14 @@ from pathlib import Path
 from typing import Any
 
 from ieakaso.tracker.errors import ConflictError, InvalidDbError, InvalidRecordError
-from ieakaso.tracker.schema import SCHEMA_VERSION, cv_versions_problem, links_problem, problems, validate
+from ieakaso.tracker.schema import (
+    RECRUITER_SCREENING,
+    SCHEMA_VERSION,
+    cv_versions_problem,
+    links_problem,
+    problems,
+    validate,
+)
 
 DB_PATH = Path("db/ieakaso_db.json")
 COMPANY_RESEARCH_PATH = "output/applications/{id}/{id}_company-research.md"
@@ -85,6 +92,7 @@ def _migrate(data: Any, root: Path | None) -> None:
     Version 4 had no `evidence_bank`: every record gets a null one; cover-letter writes the bank when it needs it.
     Version 5 had no `screening_prep`: every record gets a null one.
     Version 6 had no `mock_interviews`: every record gets an empty list.
+    Version 7 kept one `screening_prep` path or null: it moves into `preps` as the `recruiter-screening` stage's.
     """
     if not _is_tracker_file(data):
         return
@@ -119,6 +127,12 @@ def _migrate(data: Any, root: Path | None) -> None:
         for record in data["records"]:
             if isinstance(record, dict):
                 record.setdefault("mock_interviews", [])
+        data["meta"]["schema_version"] = 7
+    if data["meta"].get("schema_version") == 7:
+        for record in data["records"]:
+            if isinstance(record, dict) and "screening_prep" in record:
+                path = record.pop("screening_prep")
+                record.setdefault("preps", [] if path is None else [{"stage": RECRUITER_SCREENING, "path": path}])
         data["meta"]["schema_version"] = SCHEMA_VERSION
 
 

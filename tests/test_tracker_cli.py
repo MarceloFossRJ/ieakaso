@@ -1,4 +1,4 @@
-"""The tracker command: upsert, set-cover-letter, set-company-research, set-evidence-bank, set-screening-prep, add-contact, set-status, show, exit codes 0-4. Fake repo, injected today."""
+"""The tracker command: upsert, set-cover-letter, set-company-research, set-evidence-bank, set-prep, add-contact, set-status, show, exit codes 0-4. Fake repo, injected today."""
 
 import io
 import json
@@ -31,7 +31,7 @@ def test_upsert_from_the_json_argument_creates_the_db_and_the_record(root: Path)
     assert (code, err) == (0, "")
     assert out == f"created {ID}\n"
     data = json.loads(db_file(root).read_text())
-    assert data["meta"] == {"schema_version": 7}
+    assert data["meta"] == {"schema_version": 8}
     assert data["records"][0]["status"] == "lead"
 
 
@@ -150,21 +150,22 @@ def test_set_evidence_bank_exits_4_for_an_unknown_id_and_1_for_a_bad_path(root: 
     assert run(root, "set-evidence-bank", ID, "/abs.md")[0] == 1
 
 
-def test_set_screening_prep(root: Path):
+def test_set_prep_sets_the_path_of_one_stage(root: Path):
     write_db(db_file(root), lead())
-    path = f"{FOLDER}/{ID}_screening-prep.md"
+    path = f"{FOLDER}/{ID}_hiring-manager-prep.md"
 
-    code, out, _ = run(root, "set-screening-prep", ID, path)
+    code, out, _ = run(root, "set-prep", ID, "hiring-manager", path)
 
-    assert (code, out) == (0, f"screening prep set for {ID}\n")
-    assert json.loads(db_file(root).read_text())["records"][0]["screening_prep"] == path
+    assert (code, out) == (0, f"hiring-manager prep set for {ID}\n")
+    assert json.loads(db_file(root).read_text())["records"][0]["preps"] == [{"stage": "hiring-manager", "path": path}]
 
 
-def test_set_screening_prep_exits_4_for_an_unknown_id_and_1_for_a_bad_path(root: Path):
+def test_set_prep_exits_4_for_an_unknown_id_and_1_for_a_bad_stage_or_path(root: Path):
     write_db(db_file(root), lead())
 
-    assert run(root, "set-screening-prep", "nope", "a.md")[0] == 4
-    assert run(root, "set-screening-prep", ID, "/abs.md")[0] == 1
+    assert run(root, "set-prep", "nope", "hiring-manager", "a.md")[0] == 4
+    assert run(root, "set-prep", ID, "hiring-manager", "/abs.md")[0] == 1
+    assert run(root, "set-prep", ID, "Hiring Manager", "a.md")[0] == 1
 
 
 def test_add_mock_interview_appends_each_path_once(root: Path):
@@ -261,7 +262,7 @@ def test_a_version_1_db_is_backfilled_from_the_repo_and_saved_as_version_5(root:
                 "cv_version",
                 "personal_motivation",
                 "evidence_bank",
-                "screening_prep",
+                "preps",
                 "mock_interviews",
             )
         },
@@ -273,7 +274,7 @@ def test_a_version_1_db_is_backfilled_from_the_repo_and_saved_as_version_5(root:
     code, _, _ = run(root, "set-cover-letter", ID, f"{FOLDER}/{ID}_cover-letter.md")
 
     data = json.loads(db_file(root).read_text())
-    assert code == 0 and data["meta"] == {"schema_version": 7}
+    assert code == 0 and data["meta"] == {"schema_version": 8}
     assert data["records"][0]["company_research"] == rec["company_research"]
 
 
