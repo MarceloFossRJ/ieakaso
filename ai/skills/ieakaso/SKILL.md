@@ -14,7 +14,7 @@ Each mode also has a mode entry, so the candidate can pick it from the `/` menu 
 | `cv-parser` | — | `ai/skills/ieakaso/modes/cv-parser.md` | Writes `input/parsed-documents/cv.md` and the other Parsed documents from the candidate's documents, word for word |
 | `job-analyzer` | `<job-url or job-ad text>` | `ai/skills/ieakaso/modes/job-analyzer.md` | Scores the CV against one job ad and gives a verdict |
 | `cover-letter` | `[<job-url or job-ad text>] [--motivation "<text>"]` | `ai/skills/ieakaso/modes/cover-letter.md` | Drafts a cover letter for one job ad and has it reviewed until it scores 90/100, plateaus, or 3 rounds pass |
-| `interview-prep` | `<Application ID> <Interview stage> "<Interviewer name>" [<Interviewer LinkedIn URL>]` | `ai/skills/ieakaso/modes/interview-prep.md` | Writes the Interview prep for one Interview stage of an Application (today the recruiter screening) and offers a Mock interview of it |
+| `interview-prep` | `<Application ID> <Interview stage> "<Interviewer name>" [<Interviewer LinkedIn URL>]` | `ai/skills/ieakaso/modes/interview-prep.md` | Writes the Interview prep for one Interview stage of an Application (recruiter screening or hiring-manager interview) and offers a Mock interview of it |
 | `mock-interview` | `<Application ID> "<Interviewer name>" [<Interviewer LinkedIn URL>] [<Interview stage>] [--focus "<topic>"]` | `ai/skills/ieakaso/modes/mock-interview.md` | Plays the Interviewer of one Interview stage, one question at a time, then gives a Debrief and saves both as a Mock interview |
 | `viewer` | — | `ai/skills/ieakaso/modes/viewer.md` | Opens the applications tracker in a new terminal window, to view and edit your Applications |
 

@@ -14,6 +14,7 @@ from textual.widgets import Button, DataTable, Footer, Header, Static
 
 from ieakaso.tracker import (
     DB_PATH,
+    HIRING_MANAGER,
     RECRUITER_SCREENING,
     STATUS_LIFECYCLE,
     ConflictError,
@@ -41,12 +42,19 @@ STATUS_STYLES = {
     "not_selected": "red",
 }
 VERDICT_STYLES = {"Top applicant": "bold green", "Apply": "green", "Stretch": "yellow", "Don't apply": "red"}
+
+
+def prep_path(record: dict, stage: str) -> str | None:
+    return (prep_of(record, stage) or {}).get("path")
+
+
 DOCUMENTS = {  # key -> (what the candidate sees, where the path is in the record)
     "ad": ("Job ad", lambda record: record["source"]["job_ad"]),
     "analysis": ("Job analysis", lambda record: record["analysis"]["doc"]),
     "letter": ("Cover letter", lambda record: record["cover_letter"]),
     "research": ("Company research", lambda record: record["company_research"]),
-    "screening": ("Screening prep", lambda record: (prep_of(record, RECRUITER_SCREENING) or {}).get("path")),
+    "screening": ("Screening prep", lambda record: prep_path(record, RECRUITER_SCREENING)),
+    "hiring_manager": ("Hiring-manager prep", lambda record: prep_path(record, HIRING_MANAGER)),
 }
 UNSORTED, ASCENDING, DESCENDING = "↕", "▲", "▼"
 NO_FILE_HINT = "No Applications yet. Run `/ieakaso job-analyzer <job ad>` in your coding assistant to track one."
@@ -143,6 +151,7 @@ class ViewerApp(App):
         Binding("c", "open_document('letter')", "Cover letter"),
         Binding("r", "open_document('research')", "Company research"),
         Binding("s", "open_document('screening')", "Screening prep"),
+        Binding("m", "open_document('hiring_manager')", "Hiring-manager prep"),
         Binding("v", "cv_versions", "CV versions"),
         Binding("q", "quit", "Quit"),
     ]

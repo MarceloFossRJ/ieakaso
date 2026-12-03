@@ -121,6 +121,14 @@ When a recruiter calls you back, prepare the screening call:
 
 The interviewer is the person on the call: a talent acquisition manager at the company or a recruiter at an agency. They don't decide; they decide what to write down and pass on. So the screening prep, `<id>_screening-prep.md`, is built to make you easy to represent: the three things they must be able to repeat, who they are (only public, professional facts; their LinkedIn page is never opened), a minute-by-minute plan, your opening pitch, the gap most likely to end the process with a script that names it honestly, the logistics to volunteer, the salary ask with market benchmarks, questions to ask, a company cheat sheet with the problem nobody advertises, and how to close. Every line you would say is drafted in your voice, from the application's evidence bank only. It first asks the call length, what worries you, what you will ask for (anchored on your salary expectation when you entered one), and your notice period; facts about you are added to your files only if you say so. It adds the interviewer to the application's contacts and offers to set the status to Interviewing. Then it offers a mock interview of the screening (below). A new run replaces the prep; changes you ask for in the same conversation edit it. The application needs a job analysis first.
 
+When the hiring manager invites you, prepare that interview the same way:
+
+```
+/ieakaso interview-prep <application-id> hiring-manager "<interviewer name>" [<interviewer linkedin url>]
+```
+
+The hiring manager is the first interviewer who decides, and they test depth. The hiring-manager prep, `<id>_hiring-manager-prep.md`, covers who you're meeting (their path, what they published, what they run: public, professional facts only), the one dynamic of this pairing to get right, what they screen for, a question bank with each answer drafted from your evidence bank (about 90 seconds each), how to handle each gap, questions to ask, tone notes, and a night-before checklist. When your files hold no story for a question they will ask (a conflict, a time you were wrong, growing someone), it says so and gives you a structure to write it, instead of inventing one; tell it when you have written it and it adds it to your files (only if you say so), writes the evidence bank again and redrafts that answer. It asks the length and format of the interview and what worries you, keeps your pitch and main gap consistent with your screening prep, and drills hardest where your earlier mock interviews missed. The evidence bank now keeps the interview stories your files hold; a bank written before that is written again the next time a mode needs it.
+
 To practise any interview, as often as you like:
 
 ```
@@ -184,7 +192,7 @@ Ieakaso learns from every application it follows and folds what it learns back i
 
 ## Roadmap
 
-- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`interview-prep <id> recruiter-screening`), and any stage can be practised (`mock-interview`); preps for the hiring-manager and later stages are next.
+- **Interview prep flow.** Guidance from first call to offer. The recruiter screening and hiring-manager interview preps are done (`interview-prep`), and any stage can be practised (`mock-interview`); preps for later stages (panel, technical) are next.
 - **Still open?** Check that a job ad is still live, and spot reposts, before you write a word.
 - **Richer fit score.** Score the position against your LinkedIn profile too. You can override the score.
 - **CV and form answers.** Rewrite the CV for each job ad and draft answers for every field of the application form.

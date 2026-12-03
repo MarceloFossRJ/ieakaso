@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 from textual.widgets import Button, DataTable, Input, Select, SelectionList, Static
-from tracker_fakes import ID, TODAY, cv_version, lead, record, write_db
+from tracker_fakes import FOLDER, ID, TODAY, cv_version, lead, record, write_db
 
-from ieakaso.tracker import DB_PATH, STATUS_LIFECYCLE, VERDICTS
+from ieakaso.tracker import DB_PATH, HIRING_MANAGER, STATUS_LIFECYCLE, VERDICTS
 from ieakaso.viewer import ViewerApp
 from ieakaso.viewer.filters import FILTERS, Filters, FilterScreen
 from ieakaso.viewer.screens import CvVersionsScreen, DetailScreen, NoAnswerScreen
@@ -815,6 +815,32 @@ async def test_the_detail_buttons_open_the_documents(root: Path):
         await press(pilot, "open_research")
         await press(pilot, "open_screening")
     assert [p.name for p in opened] == [f"{ID}_cover-letter.md", f"{ID}_company-research.md", f"{ID}_screening-prep.md"]
+
+
+async def test_m_and_its_button_open_the_hiring_manager_prep(root: Path):
+    prep = {"stage": HIRING_MANAGER, "path": f"{FOLDER}/{ID}_hiring-manager-prep.md"}
+    with_files(root, record(preps=[*record()["preps"], prep]))
+    opened: list[Path] = []
+
+    async with make_app(root, opened).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        await pilot.press("m")
+        await open_detail(pilot)
+        await press(pilot, "open_hiring_manager")
+    assert [p.name for p in opened] == [f"{ID}_hiring-manager-prep.md"] * 2
+
+
+async def test_m_without_a_hiring_manager_prep_opens_nothing(root: Path):
+    with_files(root, record())
+    opened: list[Path] = []
+
+    async with make_app(root, opened).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        await pilot.press("m")
+        await pilot.pause()
+        messages = [n.message for n in pilot.app._notifications]
+    assert opened == []
+    assert any("no Hiring-manager prep" in m for m in messages)
 
 
 async def test_a_missing_document_or_file_opens_nothing(root: Path):

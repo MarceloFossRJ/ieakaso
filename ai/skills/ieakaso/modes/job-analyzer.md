@@ -333,11 +333,25 @@ Write `<id>_evidence-bank.md` in the Application's folder, in English, overwriti
 
 ## Other strong stories
 - [An achievement not tied to a requirement above] (`[source file]`)
+
+## Interview stories
+
+### A conflict with a peer or partner
+- [One fact of the story: the situation, what the candidate did, the outcome] (`[source file]`)
+
+### A time the candidate was wrong
+### Growing someone
+### Underperformance
+### Changing a team practice
+### How their team or colleagues would describe them
+
+[Each heading in this order, with every fact the files hold for it, or "None". Never a story pieced together from facts that are not about it.]
 ```
 
 - **Facts only.** Every item is one fact from a file of the Personal knowledge base, as the file states it, with that file's repo-relative path. Never an opinion of yours, never advice on what to stress: that is the Job analysis's job. An item with no source file is not allowed.
 - **More than one letter needs.** Give each requirement every supporting fact, not the best one: a Review that asks for another story needs one to be there. Other strong stories hold the candidate's best achievements that no requirement asks for.
-- **Short.** About 1,500 words at most. Numbers, scope and results before narrative; one line per fact.
+- **Interview stories are for interviewers.** They are the stories an Interviewer commonly asks for, whatever the ad: a fact goes under a heading only when its source tells it as that kind of story. "None" is an answer: the Interview prep asks the candidate to write the missing ones.
+- **Short.** About 2,000 words at most. Numbers, scope and results before narrative; one line per fact.
 - **Exact.** Names, numbers, titles and dates exactly as in the source, translated only when the source isn't in English.
 - **Conflicts settled.** Where files disagree (a conflict, as `CONTEXT.md` defines it), write only the Parsed CV's version; the Job analysis's "Conflicts with the CV" tells the candidate. A Deliberate difference is the CV's version too, with no mention.
 - **Not in the bank:** `writing-style.md` (the Applicant reads it), the contact block and other `config.yml` facts (both agents read `config.yml`), and the Personal motivation (the Assistant passes it).

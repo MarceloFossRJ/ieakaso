@@ -10,7 +10,11 @@ from ieakaso.evidence_bank import cli
 from ieakaso.evidence_bank.sources import source_files
 
 ID = "acme_senior-backend-engineer_2026-10-10"
-BODY = "# Evidence bank: Senior Backend Engineer @ Acme\n\n## Requirement evidence\n\n- Go: 6 years (cv.md)\n"
+BODY = (
+    "# Evidence bank: Senior Backend Engineer @ Acme\n\n## Requirement evidence\n\n- Go: 6 years (cv.md)\n\n"
+    "## Interview stories\n\n### A conflict with a peer or partner\n- None\n"
+)
+OLD_BODY = "# Evidence bank: Senior Backend Engineer @ Acme\n\n## Requirement evidence\n\n- Go: 6 years (cv.md)\n"
 
 
 @pytest.fixture
@@ -99,6 +103,13 @@ def test_check_exits_1_and_names_changed_added_and_removed_files(root: Path):
         "Added: input/candidate/professional-self-reflection.md",
         "Removed: input/parsed-documents/linkedin.md",
     ]
+
+
+def test_check_exits_1_for_a_bank_written_before_it_had_interview_stories(root: Path):
+    bank(root).write_text(OLD_BODY)
+    run(root, "stamp", ID)
+
+    assert run(root, "check", ID)[:2] == (1, "Missing: Interview stories\n")
 
 
 def test_check_exits_2_when_there_is_no_bank_or_it_has_no_sources_section(root: Path):

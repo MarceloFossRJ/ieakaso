@@ -35,6 +35,7 @@ from ieakaso.tracker.ops import (
 from ieakaso.tracker.schema import (
     CLOSED_STATUSES,
     CONTACT_TYPES,
+    HIRING_MANAGER,
     PERIODS,
     RECRUITER_SCREENING,
     STATUS_LIFECYCLE,
@@ -52,6 +53,7 @@ __all__ = [
     "CONTACT_TYPES",
     "DB_PATH",
     "EDIT_KEYS",
+    "HIRING_MANAGER",
     "PERIODS",
     "RECRUITER_SCREENING",
     "STATUSES",

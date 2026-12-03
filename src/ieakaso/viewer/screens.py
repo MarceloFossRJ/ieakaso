@@ -198,6 +198,7 @@ class DetailScreen(Screen):
                 yield Button("Open Cover letter", id="open_letter")
                 yield Button("Open Company research", id="open_research")
                 yield Button("Open Screening prep", id="open_screening")
+                yield Button("Open Hiring-manager prep", id="open_hiring_manager")
                 yield Button("Back", id="back")
         yield Footer()
 

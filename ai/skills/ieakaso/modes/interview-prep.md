@@ -5,17 +5,19 @@
 This file holds the steps every stage shares. Each kind of stage has a **stage file**, `ai/skills/ieakaso/modes/interview-prep/<stage>.md`, which holds only what that stage needs:
 
 - **Framing:** what the Interviewer of this stage is for, and what shapes the whole prep. Read it before Step 3 and keep it in mind to the end.
-- **Research:** the Company Researcher topics this stage adds to the Interviewer (Step 4).
+- **Inputs:** what this stage reads beyond the shared INPUTS, if anything.
+- **Research:** what this stage adds to the Interviewer research (Step 4).
 - **Questions:** what this stage asks the candidate beyond the shared ones (Step 5).
 - **Facts from `config.yml`:** the fields this stage may use.
 - **Template:** the prep's sections (Step 6).
-- **File name**, **contact type** (Step 8), **report** lines (Step 9) and **Mock interview** focus (Step 10).
+- **File name**, **contact type** (Step 8), **report** lines (Step 9), **Mock interview** focus and any **follow-ups** of its own (Step 10).
 
 Stage files today:
 
 | Stage | Stage file | Prep |
 |---|---|---|
 | `recruiter-screening` | `ai/skills/ieakaso/modes/interview-prep/recruiter-screening.md` | Screening prep |
+| `hiring-manager` | `ai/skills/ieakaso/modes/interview-prep/hiring-manager.md` | Hiring-manager prep |
 
 You write the Interview prep yourself, in this conversation, in one pass: no Applicant Agent, no Seasoned Recruiter, no Review loop. The only Agent runs are the Company Researchers. This mode does not load the Job Application Assistant role (`ai/agents/job-application-assistant.md`): that role's rule is to manage, not write.
 
@@ -39,6 +41,8 @@ Read `writing-style.md` through the writing-style skill for every line the candi
 **Facts about the company** come only from the Job ad file, the Company research (Step 3) and the research of Step 4.
 
 **From the Job analysis** (`<id>_job-analysis.md`): Strengths, Weaknesses, Screener risks, CV under-sells and Gaps to close. They say what to stress and where the gap is; they are not facts about the candidate.
+
+**The stage file's inputs**, when it names any.
 
 ---
 
@@ -68,7 +72,7 @@ Exactly as cover-letter Step 2d (`ai/skills/ieakaso/modes/cover-letter.md`): `uv
 
 Start the Agent runs of the Company Researcher **in parallel**, in one message, with the `company-researcher` agent of your tool, as `ai/agents/company-researcher.md` numbers them:
 
-- **5. Interviewer**, always: give it the Interviewer's name, their LinkedIn URL if given, the company (and the end client of an agency ad), the path of the Job ad file and today's date.
+- **5. Interviewer**, always: give it the Interviewer's name, their LinkedIn URL if given, the Interview stage, the company (and the end client of an agency ad), the path of the Job ad file and today's date.
 - the topics the stage file adds, with what it says to give them.
 
 Give them nothing from the Personal knowledge base, and never the candidate's Salary expectation. If one returns nothing usable, start it once more; if it fails again, write its part of the prep from the Job ad alone and say so. Their findings go only into the Interview prep, never into the Company research file.
@@ -117,6 +121,8 @@ Then the Run summary (see the router), as the last thing you print. Follow-ups s
 ### Step 10: Follow-ups, in the same Run
 
 **The Mock interview.** On yes, follow `ai/skills/ieakaso/modes/mock-interview.md` from its Step 4, inside this Run, with this stage, the Interviewer researched in Step 4 and the length asked in Step 5. It pushes hardest where the stage file says, saves the transcript and its Debrief as `<id>_mock-interview-<nn>.md`, and records it in the tracker. Its prep edits are this Interview prep's.
+
+**The stage file's follow-ups**, when it has any.
 
 **Changes the candidate asks for** (from the Mock interview's Debrief or otherwise): edit the Interview prep in place, keeping its sections, under the same rules (Steps 6 and 7). A new fact goes into a file first, as in Step 5. Say what changed.
 

@@ -4,9 +4,10 @@ stamp: after the job-analyzer mode writes `output/applications/<id>/<id>_evidenc
 every Personal knowledge base file the bank is built from, with its SHA-256, replacing an old section. Prints
 `evidence bank stamped for <id>: <n> source files`.
 check: compare the Sources section with the files now. Prints `evidence bank is current for <id>`, or one line per
-difference: `Changed: <path>`, `Added: <path>`, `Removed: <path>`.
+difference: `Missing: <section>` for a section the bank was written without (e.g. `Interview stories`), then
+`Changed: <path>`, `Added: <path>`, `Removed: <path>`.
 
-Exit codes: 0 stamped or current, 1 the bank is stale (check), 2 no Evidence bank file or no Sources section in it,
+Exit codes: 0 stamped or current, 1 the bank is out of date (check), 2 no Evidence bank file or no Sources section in it,
 3 the Application's folder is missing. The message for exits 2 and 3 goes to stderr. The command never sends data
 anywhere.
 """
