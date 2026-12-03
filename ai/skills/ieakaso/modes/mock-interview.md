@@ -6,7 +6,7 @@ A Mock interview tests whether the candidate can deliver under questioning what 
 
 You run it yourself, in this conversation. The only Agent runs are the Company Researcher's (Step 3), and only when research is missing. This mode does not load the Job Application Assistant role (`ai/agents/job-application-assistant.md`).
 
-**Run from recruiter-screening.** When recruiter-screening's Step 10 offers a Mock interview and the candidate says yes, it follows this file from Step 4 with the stage `recruiter-screening`, the Interviewer it just researched and the call length it just asked (so Step 4 does not ask it again), inside its own Run: no Run start, and the Run summary as recruiter-screening says.
+**Run from interview-prep.** When interview-prep's Step 10 offers a Mock interview and the candidate says yes, it follows this file from Step 4 with the prep's stage, the Interviewer it just researched and the call length it just asked (so Step 4 does not ask it again), inside its own Run: no Run start, and the Run summary as interview-prep says.
 
 ---
 
@@ -22,7 +22,7 @@ You run it yourself, in this conversation. The only Agent runs are the Company R
 
 **What the Interviewer knows** (in character): only what the company has: the Job ad (`source.job_ad`), the CV version the Application was sent with (`cv_version`; its frozen Parsed CV in `input/parsed-documents/cv-versions/<version id>.md`, or `input/parsed-documents/cv.md` when the record has none), and the Cover letter (`cover_letter`) only when it was sent: the Application has `applied_on` set and the candidate has not said they applied without it. When unsure, ask in Step 4. Facts about the company: only the Job ad and the Company research.
 
-**What the Debrief uses:** the Application's Evidence bank, `config.yml`, the stage's prep when there is one (today the Screening prep, `screening_prep`), the Job analysis's Strengths, Weaknesses, Screener risks and Gaps to close, earlier Mock interviews of the Application (`mock_interviews`), and the candidate's answers added in this Run. Read `writing-style.md` through the writing-style skill for every rewrite. Never read any other file of the Personal knowledge base, except to write the Evidence bank in Step 2.
+**What the Debrief uses:** the Application's Evidence bank, `config.yml`, the stage's Interview prep when there is one (the record's `preps` entry for the stage), the Job analysis's Strengths, Weaknesses, Screener risks and Gaps to close, earlier Mock interviews of the Application (`mock_interviews`), and the candidate's answers added in this Run. Read `writing-style.md` through the writing-style skill for every rewrite. Never read any other file of the Personal knowledge base, except to write the Evidence bank in Step 2.
 
 ---
 
@@ -37,19 +37,19 @@ You run it yourself, in this conversation. The only Agent runs are the Company R
 
 ### Step 2: Check the Evidence bank
 
-Exactly as recruiter-screening Step 2. The Debrief needs it to tell new facts from known ones, to keep every rewrite to true facts, and to choose where to press.
+Exactly as interview-prep Step 2. The Debrief needs it to tell new facts from known ones, to keep every rewrite to true facts, and to choose where to press.
 
 ### Step 3: Get the research
 
 1. **Company research:** use the Application's (`company_research`) whatever its age. When there is none, run job-analyzer's COMPANY RESEARCH Steps R1 to R5 inside this Run, without its Verdict question. If it ends without a report, play the Interviewer from the Job ad alone and say so in the Debrief.
-2. **The Interviewer:** when they are already in the record's `contacts` and were researched before (in a Screening prep's "Who you are actually talking to", or an earlier Mock interview's header), reuse that. Otherwise start one Agent run of the `company-researcher` agent, topic 5 (Interviewer), as recruiter-screening Step 4 does. Its findings go only into the Mock interview's header.
+2. **The Interviewer:** when they are already in the record's `contacts` and were researched before (in an Interview prep's section on who they are, or an earlier Mock interview's header), reuse that. Otherwise start one Agent run of the `company-researcher` agent, topic 5 (Interviewer), as interview-prep Step 4 does. Its findings go only into the Mock interview's header.
 
 ### Step 4: Ask the candidate
 
 Before starting, in one go where you can, with choice questions where your tool has them:
 
 1. **What they know about the Interviewer**: their role, what they read on LinkedIn, who sent the invitation. Always asked: what the candidate knows often beats the research.
-2. **Call length**: the one recruiter-screening passed on, else the prep's header (`**Call:** [N] min`), else the brief; ask only when none gives it.
+2. **Call length**: the one interview-prep passed on, else the prep's header (`**Call:** [N] min`), else the brief; ask only when none gives it.
 3. **Focus**, only when the Application already has a Mock interview for the same stage and no `--focus` was given: offer by default to focus on the last Debrief's misses, while still covering the rest.
 
 1 and 3 are the candidate's plans for this Mock interview, not facts about them: use them as given and save nothing.

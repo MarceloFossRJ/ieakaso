@@ -25,7 +25,7 @@ A third role, the **Job Application Assistant**, is the conversation itself: it 
 
 Neither agent reads all your files. The job-analyzer mode reads them once and writes an **evidence bank** for the application: for each requirement of the ad, every fact from your files that supports it, plus what you want from a job and your other strong stories, each fact naming the file it comes from. The Applicant writes from it, and the Recruiter, which also sees your CV, checks every claim in the letter against it. Reading your files once instead of in every Round saves tokens.
 
-A fourth, the **Company Researcher**, works for the job-analyzer mode: four of them research the company on the web in parallel, one topic each, and never see your files. The recruiter-screening mode starts two more: one on the person who will call you, one on market pay.
+A fourth, the **Company Researcher**, works for the job-analyzer mode: four of them research the company on the web in parallel, one topic each, and never see your files. The interview-prep mode starts one more on the person who will interview you, and for a recruiter screening one on market pay.
 
 A cover letter reaches you once the Recruiter scores it at least 90/100, declares a plateau (no change backed by the evidence bank would raise the score), or 3 Rounds have run. Before the first Round, the Recruiter writes a plan for the letter (the needs to answer and the evidence for each); below 90, it gives the exact text to change and the Applicant rewrites, keeping your voice.
 
@@ -116,7 +116,7 @@ You can also give your own reason for wanting this one job, your personal motiva
 When a recruiter calls you back, prepare the screening call:
 
 ```
-/ieakaso recruiter-screening <application-id> "<interviewer name>" [<interviewer linkedin url>]
+/ieakaso interview-prep <application-id> recruiter-screening "<interviewer name>" [<interviewer linkedin url>]
 ```
 
 The interviewer is the person on the call: a talent acquisition manager at the company or a recruiter at an agency. They don't decide; they decide what to write down and pass on. So the screening prep, `<id>_screening-prep.md`, is built to make you easy to represent: the three things they must be able to repeat, who they are (only public, professional facts; their LinkedIn page is never opened), a minute-by-minute plan, your opening pitch, the gap most likely to end the process with a script that names it honestly, the logistics to volunteer, the salary ask with market benchmarks, questions to ask, a company cheat sheet with the problem nobody advertises, and how to close. Every line you would say is drafted in your voice, from the application's evidence bank only. It first asks the call length, what worries you, what you will ask for (anchored on your salary expectation when you entered one), and your notice period; facts about you are added to your files only if you say so. It adds the interviewer to the application's contacts and offers to set the status to Interviewing. Then it offers a mock interview of the screening (below). A new run replaces the prep; changes you ask for in the same conversation edit it. The application needs a job analysis first.
@@ -184,7 +184,7 @@ Ieakaso learns from every application it follows and folds what it learns back i
 
 ## Roadmap
 
-- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`recruiter-screening`), and any stage can be practised (`mock-interview`); preps for the hiring-manager and later stages are next.
+- **Interview prep flow.** Guidance from first call to offer. The recruiter screening is done (`interview-prep <id> recruiter-screening`), and any stage can be practised (`mock-interview`); preps for the hiring-manager and later stages are next.
 - **Still open?** Check that a job ad is still live, and spot reposts, before you write a word.
 - **Richer fit score.** Score the position against your LinkedIn profile too. You can override the score.
 - **CV and form answers.** Rewrite the CV for each job ad and draft answers for every field of the application form.

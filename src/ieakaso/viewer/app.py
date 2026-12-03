@@ -14,6 +14,7 @@ from textual.widgets import Button, DataTable, Footer, Header, Static
 
 from ieakaso.tracker import (
     DB_PATH,
+    RECRUITER_SCREENING,
     STATUS_LIFECYCLE,
     ConflictError,
     Db,
@@ -21,6 +22,7 @@ from ieakaso.tracker import (
     TrackerError,
     load,
     no_answer_suggestions,
+    prep_of,
     save,
     set_cv_version_label,
     set_status,
@@ -44,7 +46,7 @@ DOCUMENTS = {  # key -> (what the candidate sees, where the path is in the recor
     "analysis": ("Job analysis", lambda record: record["analysis"]["doc"]),
     "letter": ("Cover letter", lambda record: record["cover_letter"]),
     "research": ("Company research", lambda record: record["company_research"]),
-    "screening": ("Screening prep", lambda record: record["screening_prep"]),
+    "screening": ("Screening prep", lambda record: (prep_of(record, RECRUITER_SCREENING) or {}).get("path")),
 }
 UNSORTED, ASCENDING, DESCENDING = "↕", "▲", "▼"
 NO_FILE_HINT = "No Applications yet. Run `/ieakaso job-analyzer <job ad>` in your coding assistant to track one."

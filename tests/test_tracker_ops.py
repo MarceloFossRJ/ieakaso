@@ -19,7 +19,7 @@ from ieakaso.tracker import (
     set_cover_letter,
     set_evidence_bank,
     set_personal_motivation,
-    set_screening_prep,
+    set_prep,
     set_status,
     update_record,
     upsert_from_analysis,
@@ -293,7 +293,7 @@ def test_update_record_edits_the_editable_source_fields_only(db_path: Path):
         {"cover_letter": "x.md"},
         {"company_research": "x.md"},
         {"evidence_bank": "x.md"},
-        {"screening_prep": "x.md"},
+        {"preps": [{"stage": "hiring-manager", "path": "x.md"}]},
         {"surprise": 1},
     ],
 )
@@ -472,34 +472,71 @@ def test_clear_personal_motivation_refuses_an_unknown_id(db_path: Path):
         set_personal_motivation(load(db_path), "nope", None)
 
 
-def test_set_screening_prep(db_path: Path):
+SCREENING = f"{FOLDER}/{ID}_screening-prep.md"
+HIRING_MANAGER = f"{FOLDER}/{ID}_hiring-manager-prep.md"
+
+
+def test_set_prep_adds_one_entry_per_stage_in_the_order_they_come(db_path: Path):
     write_db(db_path, lead())
+    db = load(db_path)
 
-    rec = set_screening_prep(load(db_path), ID, f"{FOLDER}/{ID}_screening-prep.md")
+    set_prep(db, ID, "recruiter-screening", SCREENING)
+    rec = set_prep(db, ID, "hiring-manager", HIRING_MANAGER)
 
-    assert rec["screening_prep"] == f"{FOLDER}/{ID}_screening-prep.md"
+    assert rec["preps"] == [
+        {"stage": "recruiter-screening", "path": SCREENING},
+        {"stage": "hiring-manager", "path": HIRING_MANAGER},
+    ]
     assert problems(rec) == []
 
 
-def test_set_screening_prep_refuses_a_path_outside_the_repo_and_an_unknown_id(db_path: Path):
+def test_set_prep_replaces_the_path_of_a_stage_already_there_in_its_place(db_path: Path):
+    write_db(
+        db_path,
+        lead(
+            preps=[
+                {"stage": "recruiter-screening", "path": "old.md"},
+                {"stage": "hiring-manager", "path": HIRING_MANAGER},
+            ]
+        ),
+    )
+
+    rec = set_prep(load(db_path), ID, "recruiter-screening", SCREENING)
+
+    assert rec["preps"] == [
+        {"stage": "recruiter-screening", "path": SCREENING},
+        {"stage": "hiring-manager", "path": HIRING_MANAGER},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("stage", "path"), [("recruiter-screening", "../outside.md"), ("Hiring Manager", "a.md"), ("", "a.md")]
+)
+def test_set_prep_refuses_a_bad_stage_or_a_path_outside_the_repo(db_path: Path, stage: str, path: str):
     write_db(db_path, lead())
 
     with pytest.raises(InvalidRecordError):
-        set_screening_prep(load(db_path), ID, "../outside.md")
+        set_prep(load(db_path), ID, stage, path)
+    assert load(db_path).records == [lead()]
+
+
+def test_set_prep_refuses_an_unknown_id(db_path: Path):
+    write_db(db_path, lead())
+
     with pytest.raises(RecordNotFoundError):
-        set_screening_prep(load(db_path), "nope", "a.md")
+        set_prep(load(db_path), "nope", "recruiter-screening", "a.md")
 
 
-def test_a_new_lead_has_no_screening_prep_and_a_rerun_never_touches_it(db_path: Path):
+def test_a_new_lead_has_no_preps_and_a_rerun_never_touches_them(db_path: Path):
     rec, _ = upsert_from_analysis(load(db_path), payload(), TODAY)
-    assert rec["screening_prep"] is None
+    assert rec["preps"] == []
     with pytest.raises(InvalidRecordError):
-        upsert_from_analysis(load(db_path), payload(screening_prep="x.md"), TODAY)
+        upsert_from_analysis(load(db_path), payload(preps=[]), TODAY)
 
-    write_db(db_path, lead(screening_prep=f"{FOLDER}/{ID}_screening-prep.md"))
+    write_db(db_path, lead(preps=[{"stage": "recruiter-screening", "path": SCREENING}]))
     rec, _ = upsert_from_analysis(load(db_path), payload(), TODAY)
 
-    assert rec["screening_prep"] == f"{FOLDER}/{ID}_screening-prep.md"
+    assert rec["preps"] == [{"stage": "recruiter-screening", "path": SCREENING}]
 
 
 def test_a_new_lead_has_no_mock_interviews_and_a_rerun_never_touches_them(db_path: Path):

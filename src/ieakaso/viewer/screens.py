@@ -224,6 +224,7 @@ class DetailScreen(Screen):
     def _read_only(self, record: dict):
         analysis, source = record["analysis"], record["source"]
         history = ", ".join(f"{h['status']} ({h['on']})" for h in record["status_history"])
+        preps = "; ".join(f"{prep['stage']}: {prep['path']}" for prep in record["preps"])
         yield Static("Read only", classes="section")
         for name, value in (
             ("ID", record["id"]),
@@ -233,7 +234,7 @@ class DetailScreen(Screen):
             ("Job ad file", source["job_ad"]),
             ("Cover letter file", record["cover_letter"] or "none yet"),
             ("Company research file", record["company_research"] or "none yet"),
-            ("Screening prep file", record["screening_prep"] or "none yet"),
+            ("Interview prep files", preps or "none yet"),
             ("Personal motivation", record["personal_motivation"] or "none yet"),
             ("Status history", history),
         ):

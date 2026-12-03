@@ -149,7 +149,7 @@ The candidate's own reason for wanting one Application's Job ad, in their own wo
 _Avoid_: personal reason, personal motive, why-this-job
 
 **Evidence bank**:
-The facts from the Personal knowledge base that one Application's Job ad can use, written once per Application for the Applicant Agent and the Seasoned Recruiter so they never read the Personal knowledge base themselves: for each requirement, every story and number that supports it; the motivation material that matches the ad; and the candidate's other strong stories. It holds more than one letter needs, so a rewrite has somewhere to go. It is an extract, never a source: every item names the file it comes from, and conflicts are already settled the Parsed CV's way. It holds facts, not strategy: what to stress is the Job analysis's job. It is written again whenever the Personal knowledge base changes.
+The facts from the Personal knowledge base that one Application's Job ad can use, written once per Application for the Applicant Agent and the Seasoned Recruiter so they never read the Personal knowledge base themselves: for each requirement, every story and number that supports it; the motivation material that matches the ad; the candidate's other strong stories; and the interview stories an Interviewer commonly asks for (a conflict, a mistake, growing someone), with the missing ones marked as missing. It holds more than one letter needs, so a rewrite has somewhere to go. It is an extract, never a source: every item names the file it comes from, and conflicts are already settled the Parsed CV's way. It holds facts, not strategy: what to stress is the Job analysis's job. It is written again whenever the Personal knowledge base changes.
 _Avoid_: brief, coaching brief, fact sheet, candidate summary
 
 **Letter context**:
@@ -242,9 +242,17 @@ _Avoid_: context size, context usage
 
 ### Interview prep
 
-**Screening prep**:
-The document the recruiter-screening mode writes for one Application before its recruiter screening, the Interview stage where an Interviewer checks how well the candidate fits the Position: what the candidate must get across, drafted wording to say out loud, the logistics to volunteer, the salary ask, questions to ask and a company cheat sheet. Its facts about the candidate come only from the Evidence bank and `config.yml`, its facts about the company only from the Job ad and the research. It is for the candidate's eyes only and is never sent.
+**Interview prep**:
+The document the interview-prep mode writes for one Interview stage of one Application, before the candidate meets that stage's Interviewer: drafted wording to say out loud, the gaps to handle, questions to ask, and what the stage needs beyond that. Its facts about the candidate come only from the Evidence bank and `config.yml`, its facts about the company only from the Job ad and the research. Each kind of stage has its own kind of prep; an Application has at most one per stage, and a new one replaces it. It is for the candidate's eyes only and is never sent.
 _Avoid_: prep pack, brief, briefing
+
+**Screening prep**:
+The Interview prep for a recruiter screening, the Interview stage where an Interviewer checks how well the candidate fits the Position and decides what to pass on: what the candidate must get across, the logistics to volunteer, the salary ask and a company cheat sheet.
+_Avoid_: screening brief
+
+**Hiring-manager prep**:
+The Interview prep for a hiring-manager interview, the Interview stage where the person the Position would report to tests depth: who they are, the one dynamic of that pairing the candidate must get right, what they screen for, the likely questions with drafted answers, and the gaps the candidate's files can't yet answer.
+_Avoid_: HM brief, second-round prep
 
 **Interviewer**:
 The person who runs one Interview stage of an Application for the company, whether they work for it (e.g. a talent acquisition manager) or for an agency it hired. In-house or agency is a fact about the Interviewer, not a separate term. Ieakaso researches only their public, professional facts.
