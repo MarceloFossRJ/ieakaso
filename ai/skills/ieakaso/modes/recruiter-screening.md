@@ -1,6 +1,6 @@
 # Recruiter Screening
 
-`/ieakaso recruiter-screening <Application ID> "<Interviewer name>" [<Interviewer LinkedIn URL>]`: writes the Screening prep for one Application's recruiter screening, then offers a mock screening (terms in `CONTEXT.md`).
+`/ieakaso recruiter-screening <Application ID> "<Interviewer name>" [<Interviewer LinkedIn URL>]`: writes the Screening prep for one Application's recruiter screening, then offers a Mock interview of that screening (terms in `CONTEXT.md`).
 
 A recruiter screening is not an interview. **The Interviewer does not decide: they decide what to write down and pass on.** Everything in the Screening prep serves one goal: make the candidate easy to represent. Short, repeatable, low-risk. Two consequences shape the whole document:
 
@@ -171,15 +171,15 @@ Show the candidate:
 - the three lines of section 1 and the primary gap, in a line each
 - what the research could not find (the Interviewer, the client of an agency ad, pay data)
 - any fact left to settle before the call
-- the offer of a mock screening (Step 10)
+- the offer of a Mock interview (Step 10)
 
 Then the Run summary (see the router), as the last thing you print. Follow-ups stay in the same Run: after each one, show the Run summary again.
 
 ### Step 10: Follow-ups, in the same Run
 
-**The mock screening.** On yes, play the Interviewer, in character, from the first line: a realistic greeting, then one question at a time, waiting for each answer. Do not narrate. Follow up on vague answers the way a real Interviewer would. Push hardest on the primary gap (section 5), the salary question and "why are you leaving". After 6 to 8 exchanges, or when the candidate calls time, break character and give a short debrief: what landed, what was too long, what the Interviewer would have written down, and one specific rewrite. Keep it honest: flattery here costs the candidate the real call. Nothing from the mock is saved, except a fact the candidate chooses to "Add it" as in Step 5.
+**The Mock interview.** On yes, follow `ai/skills/ieakaso/modes/mock-interview.md` from its Step 4, inside this Run, with the stage `recruiter-screening`, the Interviewer researched in Step 4 and the call length asked in Step 5. It pushes hardest on the primary gap (section 5), the salary question and "why are you leaving", saves the transcript and its Debrief as `<id>_mock-interview-<nn>.md`, and records it in the tracker. Its prep edits are this Screening prep's.
 
-**Changes the candidate asks for** (from the mock's debrief or otherwise): edit the Screening prep in place, keeping its sections, under the same rules (Steps 6 and 7). A new fact goes into a file first, as in Step 5. Say what changed.
+**Changes the candidate asks for** (from the Mock interview's Debrief or otherwise): edit the Screening prep in place, keeping its sections, under the same rules (Steps 6 and 7). A new fact goes into a file first, as in Step 5. Say what changed.
 
 ---
 

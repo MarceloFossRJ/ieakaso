@@ -502,6 +502,16 @@ def test_a_new_lead_has_no_screening_prep_and_a_rerun_never_touches_it(db_path: 
     assert rec["screening_prep"] == f"{FOLDER}/{ID}_screening-prep.md"
 
 
+def test_a_new_lead_has_no_mock_interviews_and_a_rerun_never_touches_them(db_path: Path):
+    rec, _ = upsert_from_analysis(load(db_path), payload(), TODAY)
+    assert rec["mock_interviews"] == []
+
+    write_db(db_path, lead(mock_interviews=[f"{FOLDER}/{ID}_mock-interview-01.md"]))
+    rec, _ = upsert_from_analysis(load(db_path), payload(), TODAY)
+
+    assert rec["mock_interviews"] == [f"{FOLDER}/{ID}_mock-interview-01.md"]
+
+
 # contacts
 
 

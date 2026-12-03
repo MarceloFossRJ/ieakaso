@@ -55,6 +55,7 @@ def record(**overrides) -> dict:
         "company_research": f"{FOLDER}/{ID}_company-research.md",
         "evidence_bank": f"{FOLDER}/{ID}_evidence-bank.md",
         "screening_prep": f"{FOLDER}/{ID}_screening-prep.md",
+        "mock_interviews": [f"{FOLDER}/{ID}_mock-interview-01.md"],
         "source": {
             "board": "LinkedIn",
             "board_url": "https://www.linkedin.com/jobs/view/123",
@@ -103,6 +104,7 @@ def lead(**overrides) -> dict:
         company_research=None,
         evidence_bank=None,
         screening_prep=None,
+        mock_interviews=[],
         contacts=[],
         home_office=None,
     )

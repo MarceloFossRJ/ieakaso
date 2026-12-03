@@ -84,6 +84,7 @@ def _migrate(data: Any, root: Path | None) -> None:
     Version 3 had no `personal_motivation`: every record gets a null one.
     Version 4 had no `evidence_bank`: every record gets a null one; cover-letter writes the bank when it needs it.
     Version 5 had no `screening_prep`: every record gets a null one.
+    Version 6 had no `mock_interviews`: every record gets an empty list.
     """
     if not _is_tracker_file(data):
         return
@@ -113,6 +114,11 @@ def _migrate(data: Any, root: Path | None) -> None:
         for record in data["records"]:
             if isinstance(record, dict):
                 record.setdefault("screening_prep", None)
+        data["meta"]["schema_version"] = 6
+    if data["meta"].get("schema_version") == 6:
+        for record in data["records"]:
+            if isinstance(record, dict):
+                record.setdefault("mock_interviews", [])
         data["meta"]["schema_version"] = SCHEMA_VERSION
 
 

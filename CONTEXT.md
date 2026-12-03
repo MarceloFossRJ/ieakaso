@@ -249,3 +249,11 @@ _Avoid_: prep pack, brief, briefing
 **Interviewer**:
 The person who runs one Interview stage of an Application for the company, whether they work for it (e.g. a talent acquisition manager) or for an agency it hired. In-house or agency is a fact about the Interviewer, not a separate term. Ieakaso researches only their public, professional facts.
 _Avoid_: recruiter, company recruiter, talent partner, screener
+
+**Mock interview**:
+A practice run of one Interview stage of an Application, in which Ieakaso plays the Interviewer one question at a time and then gives its Debrief. Each one is kept, numbered, with its transcript. It is for the candidate's eyes only.
+_Avoid_: mock, mock screening, practice interview, simulation
+
+**Debrief**:
+The closing part of a Mock interview: what landed, what was too long or missed, what the Interviewer would write down, one rewrite, and a verdict of would advance, borderline, or would not advance. It never gives a numeric score.
+_Avoid_: feedback, report, assessment, score

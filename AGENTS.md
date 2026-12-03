@@ -36,7 +36,7 @@ Ieakaso is mostly at the design stage: the product runs through the `/ieakaso` s
   5. Prepare an application report.
   6. If the form asks for a cover letter, the `cover-letter` mode writes it: the Seasoned Recruiter plans the letter, the Applicant Agent drafts it from the Evidence bank and the Letter context, and the Recruiter scores each draft, for up to 3 Rounds or until 90/100 (`ai/skills/ieakaso/modes/cover-letter.md`, ADR 0012).
   7. Suggest next steps.
-- **Interview prep flow:** the `recruiter-screening` mode writes the Screening prep for a recruiter screening itself, with no Rounds, from the Evidence bank, the Job analysis and the Company research (`ai/skills/ieakaso/modes/recruiter-screening.md`). Later stages are not designed yet.
+- **Interview prep flow:** the `recruiter-screening` mode writes the Screening prep for a recruiter screening itself, with no Rounds, from the Evidence bank, the Job analysis and the Company research (`ai/skills/ieakaso/modes/recruiter-screening.md`). The `mock-interview` mode plays the Interviewer of any Interview stage and saves the transcript with its Debrief as a Mock interview (`ai/skills/ieakaso/modes/mock-interview.md`); recruiter-screening's Mock interview runs under its rules. Preps for later stages are not designed yet.
 
 ## Commands
 

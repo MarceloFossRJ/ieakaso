@@ -1,6 +1,7 @@
 """`uv run python -m ieakaso.tracker upsert [--json <payload>] | set-cover-letter <id> <path>
 | set-company-research <id> <path> | set-evidence-bank <id> <path> | set-screening-prep <id> <path>
 | add-contact <id> --type <contact type> --name <name> [--linkedin <url>] [--email <email>]
+| add-mock-interview <id> <path>
 | set-status <id> <status> | show <id> | cv-versions | applications | set-cv-version <id> <version id|none>
 | set-cv-label <version id> <label> | set-personal-motivation <id> [--clear] | personal-motivation <id>`.
 
@@ -12,6 +13,8 @@ set-evidence-bank: set a record's Evidence bank path.
 set-screening-prep: set a record's Screening prep path.
 add-contact: append a contact to a record. Prints `added contact to <id>`, or `contact already on <id>` when a contact
 with the same name or LinkedIn URL is there (nothing changes then).
+add-mock-interview: append a Mock interview's path to a record. Prints `mock interview added to <id>`, or
+`mock interview already on <id>` when that path is there (nothing changes then).
 set-status: set a record's Application status, appending to its status history (the same rules as the viewer).
 show: print a record as JSON.
 cv-versions: list the CV versions, one per line, tab-separated: ID, label, captured date, the Application ID of a
@@ -42,6 +45,7 @@ from ieakaso.tracker.cv_versions import set_cv_version_label, set_record_cv_vers
 from ieakaso.tracker.errors import InvalidDbError, InvalidRecordError, TrackerError
 from ieakaso.tracker.ops import (
     add_contact,
+    add_mock_interview,
     get_record,
     set_company_research,
     set_cover_letter,
@@ -97,6 +101,9 @@ def main(
     contact.add_argument("--name", required=True, help="the person's name")
     contact.add_argument("--linkedin", help="their LinkedIn profile URL")
     contact.add_argument("--email", help="their email address")
+    mock = commands.add_parser("add-mock-interview", help="add a Mock interview's path to a record")
+    mock.add_argument("id", help="the Application ID")
+    mock.add_argument("path", help="the Mock interview, relative to the repo root")
     status = commands.add_parser("set-status", help="set the Application status of a record")
     status.add_argument("id", help="the Application ID")
     status.add_argument("status", help="lead, desisted, applied, no_answer, interviewing, offer or not_selected")
@@ -170,6 +177,12 @@ def main(
                 print(f"contact already on {args.id}", file=out)
                 return 0
             message = f"added contact to {args.id}"
+        elif args.command == "add-mock-interview":
+            _, added = add_mock_interview(db, args.id, args.path)
+            if not added:
+                print(f"mock interview already on {args.id}", file=out)
+                return 0
+            message = f"mock interview added to {args.id}"
         elif args.command == "set-status":
             set_status(db, args.id, args.status, today)
             message = f"status {args.status} set for {args.id}"

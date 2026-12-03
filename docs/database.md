@@ -17,7 +17,7 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
 
 ```jsonc
 {
-  "meta": { "schema_version": 6 },
+  "meta": { "schema_version": 7 },
   "cv_versions": [
     {
       "id": "cv_2026-10-01",
@@ -64,6 +64,9 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
       "company_research": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_company-research.md",
       "evidence_bank": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_evidence-bank.md",
       "screening_prep": "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_screening-prep.md",
+      "mock_interviews": [
+        "output/applications/acme_senior-backend-engineer_2026-10-10/acme_senior-backend-engineer_2026-10-10_mock-interview-01.md"
+      ],
       "source": {
         "board": "LinkedIn",
         "board_url": "https://www.linkedin.com/jobs/view/123",
@@ -89,7 +92,7 @@ Only the tracker module (`src/ieakaso/tracker/`) reads and writes the file. Mode
 
 | Field | Type | Written by | Meaning |
 |---|---|---|---|
-| `schema_version` | integer | tracker | Version of this model. Currently `6`; see [Schema versions](#schema-versions). |
+| `schema_version` | integer | tracker | Version of this model. Currently `7`; see [Schema versions](#schema-versions). |
 
 ### `cv_versions[]`
 
@@ -126,6 +129,7 @@ The **current version** is the most recently captured one that is not a Tailored
 | `company_research` | path or `null` | analyzer | no | The Company research, `<id>_company-research.md`. Set when job-analyzer writes or reuses the report; left as it is when the research is skipped or fails. |
 | `evidence_bank` | path or `null` | analyzer, cover-letter | no | The Evidence bank, `<id>_evidence-bank.md`; see Evidence bank in `CONTEXT.md`. Set by `set-evidence-bank` when job-analyzer's bank step writes it, from job-analyzer or from cover-letter (a changed source file, or an Application analysed before version 5); `null` until then. `upsert` never touches it. |
 | `screening_prep` | path or `null` | recruiter-screening | no | The Screening prep, `<id>_screening-prep.md`; see Screening prep in `CONTEXT.md`. Set by `set-screening-prep` when recruiter-screening writes it; a rerun of that mode overwrites the file and keeps the path. `null` until then. `upsert` never touches it. |
+| `mock_interviews` | list of paths | mock-interview | no | The Application's Mock interviews, `<id>_mock-interview-<nn>.md`, oldest first; see Mock interview in `CONTEXT.md`. `add-mock-interview` appends one when the mock-interview mode writes it, and skips a path already listed. `[]` until then. `upsert` never touches it. |
 | `source` | object | analyzer, candidate | partly | Where the ad was found and where to apply; see below. |
 | `contacts` | list | analyzer, recruiter-screening, candidate | yes | People at the company or agency; see below. The analyzer adds one only when the ad names a person; recruiter-screening adds the Interviewer with `add-contact`, which skips a contact already there. |
 | `notes` | string | candidate | yes | Free text, e.g. why the candidate desisted. |
@@ -196,12 +200,13 @@ Where statuses are listed in order (the viewer sorts its Status column this way)
 | 4 | Adds the record's `personal_motivation`. |
 | 5 | Adds the record's `evidence_bank`. |
 | 6 | Adds the record's `screening_prep`. |
+| 7 | Adds the record's `mock_interviews`. |
 
-The tracker reads version 6, and upgrades older files when it loads them. Version 1: every record gets `company_research`, set to `output/applications/<id>/<id>_company-research.md` when that file exists and `null` otherwise. Version 2: `cv_versions` is `[]` and every record's `cv_version` is `null`; the CV parser then captures the Source CV lying in `input/candidate/documents/cv/` as the first CV version and gives it to every record with `applied_on` set (Leads stay `null`). Version 3: every record's `personal_motivation` is `null`. Version 4: every record's `evidence_bank` is `null`; cover-letter writes the bank when it next runs for the Application. Version 5: every record's `screening_prep` is `null`. Loading writes nothing; the next save writes the file as version 6. Any other version is refused and left alone.
+The tracker reads version 7, and upgrades older files when it loads them. Version 1: every record gets `company_research`, set to `output/applications/<id>/<id>_company-research.md` when that file exists and `null` otherwise. Version 2: `cv_versions` is `[]` and every record's `cv_version` is `null`; the CV parser then captures the Source CV lying in `input/candidate/documents/cv/` as the first CV version and gives it to every record with `applied_on` set (Leads stay `null`). Version 3: every record's `personal_motivation` is `null`. Version 4: every record's `evidence_bank` is `null`; cover-letter writes the bank when it next runs for the Application. Version 5: every record's `screening_prep` is `null`. Version 6: every record's `mock_interviews` is `[]`. Loading writes nothing; the next save writes the file as version 7. Any other version is refused and left alone.
 
 ## When job-analyzer runs again
 
-A later Job analysis of an existing Application updates `analysis` and fills fields that are still empty. It never overwrites a value that's already there, and never touches `status`, `stage`, `stages`, `contacts`, `notes`, `salary_expectation`, `personal_motivation`, `evidence_bank` or `screening_prep` (job-analyzer's bank step sets that one itself, with `set-evidence-bank`).
+A later Job analysis of an existing Application updates `analysis` and fills fields that are still empty. It never overwrites a value that's already there, and never touches `status`, `stage`, `stages`, `contacts`, `notes`, `salary_expectation`, `personal_motivation`, `evidence_bank`, `screening_prep` or `mock_interviews` (job-analyzer's bank step sets `evidence_bank` itself, with `set-evidence-bank`).
 
 ## How the tracker treats the file
 
