@@ -29,6 +29,7 @@ from ieakaso.tracker import (
     set_status,
     update_record,
 )
+from ieakaso.viewer.columns import ColumnsScreen
 from ieakaso.viewer.filters import FILTERS, Filter, FilterBar, Filters, FilterScreen
 from ieakaso.viewer.screens import CvVersionsScreen, DetailScreen, NoAnswerScreen, label
 
@@ -92,13 +93,13 @@ class Column:
 
 @dataclass(frozen=True)
 class Sort:
-    column: int  # an index into COLUMNS
+    column: str  # the name of a column in COLUMNS
     descending: bool
 
     @classmethod
-    def first(cls, column: int) -> Sort:
+    def first(cls, column: str) -> Sort:
         """A column sorted in its first direction."""
-        return cls(column, COLUMNS[column].starts_descending)
+        return cls(column, COLUMN_BY_NAME[column].starts_descending)
 
 
 COLUMNS = (
@@ -131,6 +132,10 @@ COLUMNS = (
 )
 
 
+COLUMN_BY_NAME = {column.name: column for column in COLUMNS}
+DEFAULT_ORDER = tuple(COLUMN_BY_NAME)
+
+
 class ViewerApp(App):
     TITLE = "Ieakaso: Applications"
     CSS = """
@@ -148,11 +153,12 @@ class ViewerApp(App):
         Binding("O", "flip_sort", "Flip sort", show=False),
         Binding("a", "open_document('ad')", "Job ad"),
         Binding("j", "open_document('analysis')", "Job analysis"),
-        Binding("c", "open_document('letter')", "Cover letter"),
+        Binding("l", "open_document('letter')", "Cover letter"),
         Binding("r", "open_document('research')", "Company research"),
         Binding("s", "open_document('screening')", "Screening prep"),
         Binding("m", "open_document('hiring_manager')", "Hiring-manager prep"),
         Binding("v", "cv_versions", "CV versions"),
+        Binding("c", "columns", "Columns"),
         Binding("q", "quit", "Quit"),
     ]
 
@@ -171,6 +177,7 @@ class ViewerApp(App):
         self.poll_interval = poll_interval
         self.filters = Filters()
         self.sort: Sort | None = None  # None: newest created first
+        self.column_order: list[str] = list(DEFAULT_ORDER)  # names of COLUMNS, left to right on screen
         self.tracker_db: Db = Db(root / DB_PATH)
 
     def compose(self) -> ComposeResult:
@@ -212,27 +219,33 @@ class ViewerApp(App):
         records = [r for r in records if self.filters.keeps(r)]
         if self.sort is None:
             return records
-        keys = {r["id"]: COLUMNS[self.sort.column].sort_key(self, r) for r in records}
+        keys = {r["id"]: COLUMN_BY_NAME[self.sort.column].sort_key(self, r) for r in records}
         present = [r for r in records if keys[r["id"]] is not None]
         empty = [r for r in records if keys[r["id"]] is None]
         return sorted(present, key=lambda r: keys[r["id"]], reverse=self.sort.descending) + empty
 
     def header_labels(self) -> list[str]:
-        def icon(index: int) -> str:
-            if self.sort is None or self.sort.column != index:
+        def icon(name: str) -> str:
+            if self.sort is None or self.sort.column != name:
                 return UNSORTED
             return DESCENDING if self.sort.descending else ASCENDING
 
-        return [f"{column.name} {icon(index)}" for index, column in enumerate(COLUMNS)]
+        return [f"{name} {icon(name)}" for name in self.column_order]
 
-    def refresh_table(self) -> None:
+    def shown_columns(self) -> list[Column]:
+        return [COLUMN_BY_NAME[name] for name in self.column_order]
+
+    def refresh_table(self, *, reorder: bool = False) -> None:
+        """Fill the table again; with reorder, add its columns again too, in column_order."""
         selected = self.selected_id()
-        self.table.clear()
+        self.table.clear(columns=reorder)
+        if reorder:
+            self.table.add_columns(*self.header_labels())
         for column, header in zip(self.table.ordered_columns, self.header_labels(), strict=True):
             column.label = Text(header)
         records = self.visible_records()
         for record in records:
-            self.table.add_row(*(column.cell(self, record) for column in COLUMNS), key=record["id"])
+            self.table.add_row(*(column.cell(self, record) for column in self.shown_columns()), key=record["id"])
         if selected in {r["id"] for r in records}:
             self.table.move_cursor(row=self.table.get_row_index(selected))
         for flt in FILTERS:
@@ -322,7 +335,7 @@ class ViewerApp(App):
     @on(DataTable.HeaderSelected)
     def _sort_by_header(self, event: DataTable.HeaderSelected) -> None:
         """A header click goes through its column's first direction, the other one, and back to newest first."""
-        first = Sort.first(event.column_index)
+        first = Sort.first(self.column_order[event.column_index])
         if self.sort is None or self.sort.column != first.column:
             self.sort_by(first)
         elif self.sort == first:
@@ -331,9 +344,9 @@ class ViewerApp(App):
             self.sort_by(None)
 
     def action_sort_next(self) -> None:
-        """Sort by the next column to the right; after the last one, back to newest first."""
-        following = 0 if self.sort is None else self.sort.column + 1
-        self.sort_by(Sort.first(following) if following < len(COLUMNS) else None)
+        """Sort by the next column to the right on screen; after the last one, back to newest first."""
+        following = 0 if self.sort is None else self.column_order.index(self.sort.column) + 1
+        self.sort_by(Sort.first(self.column_order[following]) if following < len(self.column_order) else None)
 
     def action_flip_sort(self) -> None:
         if self.sort is not None:
@@ -342,6 +355,15 @@ class ViewerApp(App):
     def action_cv_versions(self) -> None:
         if len(self.screen_stack) == 1 and not self.tracker_db.error:
             self.push_screen(CvVersionsScreen())
+
+    def action_columns(self) -> None:
+        if len(self.screen_stack) == 1:
+            self.push_screen(ColumnsScreen(self.column_order, list(DEFAULT_ORDER)), self._columns_chosen)
+
+    def _columns_chosen(self, order: list[str] | None) -> None:
+        if order is not None:
+            self.column_order = order
+            self.refresh_table(reorder=True)
 
     def action_toggle_closed(self) -> None:
         hidden = self.filters.toggle_closed()
