@@ -9,6 +9,7 @@ from tracker_fakes import FOLDER, ID, TODAY, cv_version, lead, record, write_db
 
 from ieakaso.tracker import DB_PATH, HIRING_MANAGER, STATUS_LIFECYCLE, VERDICTS
 from ieakaso.viewer import ViewerApp
+from ieakaso.viewer.columns import ColumnsScreen
 from ieakaso.viewer.filters import FILTERS, Filters, FilterScreen
 from ieakaso.viewer.screens import CvVersionsScreen, DetailScreen, NoAnswerScreen
 
@@ -793,7 +794,7 @@ async def test_keys_open_the_documents_of_the_selected_application(root: Path):
 
     async with make_app(root, opened).run_test(size=SIZE) as pilot:
         await pilot.pause()
-        await pilot.press("a", "j", "c", "r", "s")
+        await pilot.press("a", "j", "l", "r", "s")
         await pilot.pause()
     assert [p.name for p in opened] == [
         f"{ID}_job-ad.md",
@@ -849,7 +850,7 @@ async def test_a_missing_document_or_file_opens_nothing(root: Path):
 
     async with make_app(root, opened).run_test(size=SIZE) as pilot:
         await pilot.pause()
-        await pilot.press("c", "r", "s")
+        await pilot.press("l", "r", "s")
         (root / lead()["analysis"]["doc"]).unlink()
         await pilot.press("j")
         await pilot.pause()
@@ -1231,3 +1232,140 @@ async def test_filters_survive_a_reload(root: Path):
         await pilot.pause(0.3)
         assert ids(app) == []
         assert app.filters.choices(FILTERS[4], app.tracker_db.records) == [("Berlin", "Berlin"), ("Lisbon", "Lisbon")]
+
+
+# column order
+
+
+def column_names(app: ViewerApp) -> list[str]:
+    return [header.rsplit(" ", 1)[0] for header in headers(app)]
+
+
+DEFAULT_ORDER = ["Company", "Position", "Status", "Stage", "Verdict / score", "Location", "Analysed", "Applied", "CV"]
+
+
+async def test_c_opens_the_columns_and_shift_right_moves_one_once_applied(root: Path):
+    two_records(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        app = pilot.app
+        await pilot.press("c")
+        await pilot.pause()
+        assert isinstance(app.screen, ColumnsScreen)
+        assert app.screen.order_names() == DEFAULT_ORDER
+
+        await pilot.press("shift+right", "shift+right")
+        await pilot.pause()
+        assert app.screen.order_names()[:3] == ["Position", "Status", "Company"]
+        assert column_names(app) == DEFAULT_ORDER  # nothing changes before Apply
+
+        await press(pilot, "apply")
+        await pilot.pause()
+        assert not isinstance(app.screen, ColumnsScreen)
+        assert column_names(app)[:3] == ["Position", "Status", "Company"]
+        assert rows(app)[0][2] == "New Co"
+
+
+async def test_the_move_buttons_move_the_chosen_column(root: Path):
+    two_records(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        app = pilot.app
+        await pilot.press("c", "right", "right")
+        await pilot.pause()
+        await pilot.click("#move-left")
+        await pilot.click("#move-left")
+        await pilot.click("#move-right")
+        await pilot.pause()
+        assert app.screen.order_names()[:3] == ["Company", "Status", "Position"]
+
+        await pilot.click("#apply")
+        await pilot.pause()
+        assert column_names(app)[:3] == ["Company", "Status", "Position"]
+
+
+async def test_cancel_escape_and_an_unapplied_reset_change_nothing_and_reset_applied_restores_the_default(root: Path):
+    two_records(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        app = pilot.app
+        await pilot.press("c", "shift+right", "enter")
+        await pilot.pause()
+        moved = ["Position", "Company", *DEFAULT_ORDER[2:]]
+        assert column_names(app) == moved
+
+        await pilot.press("c", "shift+right")
+        await press(pilot, "cancel")
+        assert column_names(app) == moved
+        await pilot.press("c", "shift+right", "escape")
+        await pilot.pause()
+        assert column_names(app) == moved
+
+        await pilot.press("c")
+        await press(pilot, "reset")
+        assert app.screen.order_names() == DEFAULT_ORDER
+        await pilot.press("escape")
+        await pilot.pause()
+        assert column_names(app) == moved
+
+        await pilot.press("c")
+        await press(pilot, "reset")
+        await press(pilot, "apply")
+        assert column_names(app) == DEFAULT_ORDER
+
+
+async def test_the_sort_follows_its_column_after_a_move(root: Path):
+    three_companies(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        app = pilot.app
+        await click_header(pilot, "Company")
+        assert ids(app) == ["a", "b", "g"]
+
+        await pilot.press("c", *["shift+right"] * 2, "enter")  # Company goes third
+        await pilot.pause()
+        assert headers(app)[:3] == ["Position ↕", "Status ↕", "Company ▲"]
+        assert ids(app) == ["a", "b", "g"]
+
+        await click_header(pilot, "Company")
+        assert ids(app) == ["g", "b", "a"]
+        assert headers(app)[2] == "Company ▼"
+        await click_header(pilot, "Position")
+        assert headers(app)[:3] == ["Position ▲", "Status ↕", "Company ↕"]
+
+        await pilot.press("o")
+        assert headers(app)[:3] == ["Position ↕", "Status ▲", "Company ↕"]
+        await pilot.press("o")
+        assert headers(app)[:3] == ["Position ↕", "Status ↕", "Company ▲"]
+        assert ids(app) == ["a", "b", "g"]
+
+
+async def test_the_selected_application_stays_selected_after_a_move(root: Path):
+    three_companies(root)
+
+    async with make_app(root).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        app = pilot.app
+        await pilot.press("down")
+        assert app.selected_id() == "a"
+
+        await pilot.press("c", "shift+right", "enter")
+        await pilot.pause()
+        assert column_names(app)[0] == "Position"
+        assert app.selected_id() == "a"
+
+
+async def test_c_no_longer_opens_the_cover_letter(root: Path):
+    with_files(root, record())
+    opened: list[Path] = []
+
+    async with make_app(root, opened).run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        await pilot.press("c")
+        await pilot.pause()
+        assert isinstance(pilot.app.screen, ColumnsScreen)
+    assert opened == []
