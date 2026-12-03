@@ -89,7 +89,7 @@ uv run python -m ieakaso.evidence_bank check <id>
 | Exit | Meaning | What you do |
 |---|---|---|
 | 0 | The bank is current | Use it. |
-| 1 | A source file changed, was added or was removed since the bank was written (one `Changed:`, `Added:` or `Removed:` line each) | Write it again (below), and say in chat which files changed. |
+| 1 | The bank was written without a section it now has (`Missing:`), or a source file changed, was added or was removed since (`Changed:`, `Added:`, `Removed:`), one line each | Write it again (below), and say in chat why. |
 | 2 | No bank (the Application was analysed before Evidence banks existed), or a bank with no Sources section | Write it (below), and say so in chat. |
 | 3 | The Application's folder is missing | Stop and tell the candidate. |
 

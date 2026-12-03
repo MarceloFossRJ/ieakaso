@@ -49,7 +49,7 @@ Exactly as interview-prep Step 2. The Debrief needs it to tell new facts from kn
 Before starting, in one go where you can, with choice questions where your tool has them:
 
 1. **What they know about the Interviewer**: their role, what they read on LinkedIn, who sent the invitation. Always asked: what the candidate knows often beats the research.
-2. **Call length**: the one interview-prep passed on, else the prep's header (`**Call:** [N] min`), else the brief; ask only when none gives it.
+2. **Call length**: the one interview-prep passed on, else the prep's header (`**Call:** [N] min` or `**Interview:** [N] min`), else the brief; ask only when none gives it.
 3. **Focus**, only when the Application already has a Mock interview for the same stage and no `--focus` was given: offer by default to focus on the last Debrief's misses, while still covering the rest.
 
 1 and 3 are the candidate's plans for this Mock interview, not facts about them: use them as given and save nothing.

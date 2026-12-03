@@ -49,6 +49,7 @@ SALARY_KEYS = ("period", "min", "max", "currency")
 CONTACT_KEYS = ("contact_type", "name", "linkedin_url", "email")
 PREP_KEYS = ("stage", "path")
 RECRUITER_SCREENING = "recruiter-screening"  # the stage of the Screening prep, the only prep before schema 8
+HIRING_MANAGER = "hiring-manager"  # the stage of the Hiring-manager prep
 
 _SNAKE = re.compile(r"[a-z][a-z0-9_]*")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")

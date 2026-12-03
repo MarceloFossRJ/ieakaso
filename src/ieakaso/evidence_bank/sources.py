@@ -8,6 +8,8 @@ from ieakaso.evidence_bank.errors import ApplicationError, NoBankError
 from ieakaso.layout import APPLICATIONS, CANDIDATE, LINKEDIN_OUTPUT, PARSED_CV
 
 HEADING = "## Sources"
+# The sections a current bank must have beyond its Sources; a bank written before one existed is out of date.
+REQUIRED_SECTIONS = ("Interview stories",)
 NOTE = (
     "The Personal knowledge base files this bank was built from. Written by `ieakaso.evidence_bank stamp`; do not edit."
 )
@@ -59,13 +61,17 @@ def stamp(root: Path, application_id: str) -> int:
 
 
 def check(root: Path, application_id: str) -> list[str]:
-    """What changed since the bank was stamped, as `Changed:`, `Added:` and `Removed:` lines; empty when current."""
-    text = bank_path(root, application_id).read_text()
-    if f"\n{HEADING}\n" not in text:
+    """What makes the bank out of date, as `Missing:` (a required section), `Changed:`, `Added:` and `Removed:` lines.
+
+    Empty when current.
+    """
+    body, heading, sources = bank_path(root, application_id).read_text().partition(f"\n{HEADING}\n")
+    if not heading:
         raise NoBankError(f"the Evidence bank of {application_id} has no Sources section; write it again")
-    stamped = dict(_ROW.findall(text.split(f"\n{HEADING}\n", 1)[1]))
+    stamped = dict(_ROW.findall(sources))
     current = _hashes(root)
     return [
+        *(f"Missing: {section}" for section in REQUIRED_SECTIONS if f"\n## {section}\n" not in body),
         *(f"Changed: {name}" for name in current if name in stamped and stamped[name] != current[name]),
         *(f"Added: {name}" for name in current if name not in stamped),
         *(f"Removed: {name}" for name in stamped if name not in current),
