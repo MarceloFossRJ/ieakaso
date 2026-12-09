@@ -87,7 +87,7 @@ def to_html(blocks: list[Block]) -> str:
             parts.append("</ul>")
             in_list = False
         tag = TAGS[block.kind]
-        text = " \u00b7 ".join(block.parts) if block.kind in (Kind.ENTRY, Kind.ROLE) else block.text
+        text = " \u00b7 ".join(block.parts) if block.kind.has_parts else block.text
         parts.append(f"<{tag}>{inline(text)}</{tag}>")
     if in_list:
         parts.append("</ul>")

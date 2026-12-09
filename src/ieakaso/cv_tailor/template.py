@@ -35,6 +35,11 @@ class Kind(StrEnum):
     PARAGRAPH = ""
 
     @property
+    def has_parts(self) -> bool:
+        """A ### or #### heading: ` | `-separated parts, the dates last."""
+        return self in (Kind.ENTRY, Kind.ROLE)
+
+    @property
     def is_heading_fact(self) -> bool:
         """Its text is copied from the Parsed CV: a name, employer, school, title or dates."""
         return self in (Kind.NAME, Kind.ENTRY, Kind.ROLE)

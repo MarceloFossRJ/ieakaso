@@ -442,3 +442,12 @@ def test_a_relative_draft_path_is_read_from_the_current_folder(root: Path) -> No
     code = cli.main(["--root", str(root), "check", draft.name], out=out, err=err, now=NOW, cwd=draft.parent)
 
     assert (code, out.getvalue()) == (0, f"draft ok: {draft.name}\n")
+
+
+def test_a_draft_started_from_news_output_passes_check(root: Path) -> None:
+    # `new` writes the header line and `check` reads it: the two must agree on its format.
+    write_draft(root)  # puts the Parsed CV in place
+    path, header = run(root, "new", ID)[1].splitlines()
+    (root / path).write_text(header + "\n" + DRAFT_BODY)
+
+    assert run(root, "check", str(root / path)) == (0, f"draft ok: {Path(path).name}\n", "")

@@ -59,7 +59,7 @@ def _template_problems(draft: TemplateDraft) -> list[str]:
         found += [f"line {block.line}: {problem}" for problem in _line_problems(block, in_section)]
         if block.kind is Kind.SECTION:
             in_section = True
-        elif block.kind in (Kind.ENTRY, Kind.ROLE) and not in_section:
+        elif block.kind.has_parts and not in_section:
             found.append(f"line {block.line}: {block.kind} before the first ## section")
         elif block.kind is Kind.BULLET and not in_section:
             found.append(f"line {block.line}: - bullets go inside a ## section")
