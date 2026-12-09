@@ -1,17 +1,19 @@
 """`uv run python -m ieakaso.cv_tailor new <id> | latest | check <draft.md> | render <draft.md>`: Tailored CV drafts.
 
-The cv-tailor mode writes the draft (terms in `CONTEXT.md`, decision in `docs/adr/0016-tailored-cv-draft-is-not-a-cv-version.md`);
-this command does the deterministic parts.
+The cv-tailor mode writes the draft (terms in `CONTEXT.md`, decision in
+`docs/adr/0016-tailored-cv-draft-is-not-a-cv-version.md`); this command does the deterministic parts.
 
 new: print the path of a new draft for the Application (`output/applications/<id>/<label>_<yyyymmdd>_<hash5>.md`,
 named after the current CV version's label; `hash5` is the first 5 hex characters of the SHA-256 of the Drafted
-timestamp) and, on the next line, the header line the draft starts with.
+timestamp, local time with its offset; the label cut down to what is safe in a file name) and, on the next line,
+the header line the draft starts with.
 latest: print the ID of the Application with the most recent Job analysis (a same-day tie: the most recently changed
 folder), the default when the cv-tailor mode is given no Application.
-check: check the draft against its template (the header line, its file name and folder, one # line, ## sections, ###
-and #### headings, bullets, no parser leftovers, page footers or tables, source markers on one line) and each part of
-its #, ### and #### headings against the Parsed CV (case, dashes and line wraps aside). Prints `draft ok: <name>`, or
-one line per problem.
+check: check the draft against its template (the header line, its file name and folder, its CV version still the
+current one, one # line, only ###, #### and - bullets inside ## sections, ### and dated #### headings ending in their
+dates, no parser leftovers, page footers, tables or numbered lists, source markers on one line) and each part of its
+#, ### and #### headings against the Parsed CV, as whole words (case, dashes and line wraps aside). Prints
+`draft ok: <name>`, or one line per problem.
 render: check, then write the PDF next to the draft (A4, single column, at most 2 pages, footer
 `Curriculum Vitae | <name> | <dd/mm/yyyy> | Page x of y`). Prints `rendered <name>.pdf: <n> page(s)`, or
 `over 2 pages: <section> runs onto page 3` and writes nothing.
@@ -27,11 +29,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import TextIO
 
-from ieakaso.cv_tailor.check import problems
+from ieakaso.cv_tailor.check import checked
 from ieakaso.cv_tailor.drafts import latest_application, new_draft
-from ieakaso.cv_tailor.errors import CvTailorError
+from ieakaso.cv_tailor.errors import OK, OVERFLOW, PROBLEMS, CvTailorError
 from ieakaso.cv_tailor.render import MAX_PAGES, Overflow, render
-from ieakaso.cv_tailor.template import read
 from ieakaso.repo import find_root
 
 
@@ -40,6 +41,7 @@ def main(
     out: TextIO | None = None,
     err: TextIO | None = None,
     now: datetime | None = None,
+    cwd: Path | None = None,
 ) -> int:
     out, err = out or sys.stdout, err or sys.stderr
     parser = argparse.ArgumentParser(prog="python -m ieakaso.cv_tailor", description="Tailored CV drafts.")
@@ -51,36 +53,37 @@ def main(
         commands.add_parser(name, help=text).add_argument("draft", type=Path, help="the draft's .md file")
     args = parser.parse_args(argv)
 
-    root = (args.root or find_root(Path.cwd()) or Path.cwd()).resolve()
-    now = now or datetime.now().astimezone().replace(tzinfo=None)  # the candidate's local time
+    cwd = cwd or Path.cwd()
+    root = (cwd / args.root if args.root else find_root(cwd) or cwd).resolve()
+    now = now or datetime.now().astimezone()  # the candidate's local time, with its offset
     try:
-        if args.command in ("check", "render"):
-            found = problems(root, args.draft)
-            for line in found:
-                print(line, file=out)
-            if found:
-                return 1
-            if args.command == "check":
-                print(f"draft ok: {args.draft.name}", file=out)
-                return 0
-            return _render(args.draft, out)
         if args.command == "latest":
             print(latest_application(root), file=out)
-            return 0
-        draft = new_draft(root, args.id, now)
+            return OK
+        if args.command == "new":
+            draft = new_draft(root, args.id, now)
+            print(draft.path, file=out)
+            print(draft.header, file=out)
+            return OK
+        return _check_or_render(root, cwd / args.draft, args.command == "render", out)
     except CvTailorError as error:
         print(error, file=err)
         return error.exit_code
-    print(draft.path, file=out)
-    print(draft.header, file=out)
-    return 0
 
 
-def _render(path: Path, out: TextIO) -> int:
+def _check_or_render(root: Path, path: Path, also_render: bool, out: TextIO) -> int:
+    draft, problems = checked(root, path)
+    for line in problems:
+        print(line, file=out)
+    if problems:
+        return PROBLEMS
+    if not also_render:
+        print(f"draft ok: {path.name}", file=out)
+        return OK
     pdf = path.with_suffix(".pdf")
-    result = render(read(path.read_text(encoding="utf-8")), pdf)
+    result = render(draft, pdf)
     if isinstance(result, Overflow):
         print(f"over {MAX_PAGES} pages: {result.section} runs onto page {MAX_PAGES + 1}", file=out)
-        return 3
+        return OVERFLOW
     print(f"rendered {pdf.name}: {result} page{'s' if result > 1 else ''}", file=out)
-    return 0
+    return OK

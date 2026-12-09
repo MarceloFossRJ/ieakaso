@@ -1,19 +1,18 @@
-"""Naming a new Tailored CV draft: its path and its header line."""
+"""The tracker's side of a Tailored CV draft: the current CV version, naming a new draft, the latest Application."""
 
 import hashlib
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
 from ieakaso.cv_tailor.errors import CvTailorError
 from ieakaso.layout import APPLICATIONS
-from ieakaso.tracker.store import current_cv_version, load
-
-DB = Path("db/ieakaso_db.json")
+from ieakaso.tracker import DB_PATH, Db, current_cv_version, load
 
 
 @dataclass(frozen=True)
-class Draft:
+class NewDraft:
     path: PurePosixPath
     header: str
 
@@ -24,41 +23,48 @@ def stamp_hash(drafted: str) -> str:
 
 
 def file_stem(label: str, drafted: str) -> str:
-    return f"{label}_{drafted[:10].replace('-', '')}_{stamp_hash(drafted)}"
+    """`<label>_<yyyymmdd>_<hash5>`, the label cut down to what is safe in a file name."""
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "-", label).strip("-.") or "cv"
+    return f"{safe}_{drafted[:10].replace('-', '')}_{stamp_hash(drafted)}"
 
 
-def header_line(application_id: str, version: dict, drafted: str) -> str:
-    return (
+def current_version(root: Path) -> dict:
+    version = current_cv_version(_db(root))
+    if version is None:
+        raise CvTailorError("no current cv version: run /ieakaso cv-parser first")
+    return version
+
+
+def new_draft(root: Path, application_id: str, now: datetime) -> NewDraft:
+    folder = APPLICATIONS / application_id
+    if not (root / folder).is_dir():
+        raise CvTailorError(f"no application folder {folder}/")
+    if not (root / folder / f"{application_id}_job-analysis.md").is_file():
+        raise CvTailorError(f"no job analysis for {application_id}: run /ieakaso job-analyzer first")
+    version = current_version(root)
+    drafted = now.isoformat(timespec="seconds")
+    header = (
         f"> **Application:** {application_id} | **CV version:** {version['id']} ({version['label']}) "
         f"| **Drafted:** {drafted}"
     )
-
-
-def new_draft(root: Path, application_id: str, now: datetime) -> Draft:
-    db = load(root / DB, root)
-    if db.error:
-        raise CvTailorError(db.error)
-    if not (root / APPLICATIONS / application_id).is_dir():
-        raise CvTailorError(f"No Application folder {APPLICATIONS}/{application_id}/")
-    version = current_cv_version(db)
-    if version is None:
-        raise CvTailorError("No current CV version: run /ieakaso cv-parser first")
-    drafted = now.isoformat(timespec="seconds")
-    path = APPLICATIONS / application_id / f"{file_stem(version['label'], drafted)}.md"
-    return Draft(path, header_line(application_id, version, drafted))
+    return NewDraft(folder / f"{file_stem(version['label'], drafted)}.md", header)
 
 
 def latest_application(root: Path) -> str:
     """The Application whose Job analysis is the most recent; a same-day tie goes to the most recently changed folder."""
-    db = load(root / DB, root)
-    if db.error:
-        raise CvTailorError(db.error)
-    analysed = [r for r in db.records if r.get("analysis")]
+    analysed = [record for record in _db(root).records if record.get("analysis")]
     if not analysed:
-        raise CvTailorError("No Application has a Job analysis yet: run /ieakaso job-analyzer first")
+        raise CvTailorError("no application has a job analysis yet: run /ieakaso job-analyzer first")
 
     def modified(record: dict) -> float:
         folder = root / APPLICATIONS / record["id"]
         return folder.stat().st_mtime if folder.is_dir() else 0.0
 
-    return max(analysed, key=lambda r: (r["analysis"]["on"], modified(r)))["id"]
+    return max(analysed, key=lambda record: (record["analysis"]["on"], modified(record)))["id"]
+
+
+def _db(root: Path) -> Db:
+    db = load(root / DB_PATH, root)
+    if db.error:
+        raise CvTailorError(db.error)
+    return db

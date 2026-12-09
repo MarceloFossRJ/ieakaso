@@ -84,7 +84,8 @@ Write the file at the printed path, in English, in this template:
 - **Header:** line 2 of `new`'s output, as the first line.
 - **Contact line** from `config.yml`; leave out a field it does not have. Keep a work-permit line the CV states (e.g. "EU Blue Card holder, no sponsorship required") after it.
 - **Sections:** every section of the Parsed CV, in its order, with its title in sentence case (e.g. "PROFESSIONAL EXPERIENCE" → "Professional experience"). Skills-like sections (skills, toolkit, methods, languages) are bullets such as `- **Toolkit:** Python, TypeScript, AWS`.
-- **Headings are facts.** Every part of a `#`, `###` or `####` heading (name, employer, school, title, subject, dates) is copied from the Parsed CV: `check` refuses any part it can't find there. Write employer names in normal case (`ACME GMBH` → `Acme GmbH`); case, dashes and line wraps don't count in the match.
+- **Inside a `##` section:** only `###` and `####` headings and `-` bullets; contact line, headline and summary go before the first `##`. A `###` always ends in its dates (`<entry> | <dates>`, e.g. `### Executive Coaching | Instituto de Liderança Executiva | 2014`); a `####` has dates only when the CV gives the title its own, and then ends in them.
+- **Headings are facts.** Every part of a `#`, `###` or `####` heading (name, employer, school, title, subject, dates) is copied from the Parsed CV: `check` refuses any part it can't find there as whole words. Write employer names in normal case (`ACME GMBH` → `Acme GmbH`); case, dashes and line wraps don't count in the match.
 - **Inline:** only `**bold**` and `[text](url)`. No tables, no other heading levels, no numbered lists, no `⋄` or `•`.
 
 **What may change** (light touch):
@@ -112,7 +113,7 @@ It runs `check` first, then writes the PDF next to the draft.
 | 2 | The draft or the Parsed CV can't be read (stderr) | Show the message and stop. |
 | 3 | `over 2 pages: <section> runs onto page 3`; no PDF written | Make it fit, in this order, running `render` after each change: (1) drop the added bullet you judge to have the **least impact on the match** (which requirement it covers, must before nice, how much it moves the score), one at a time; (2) shorten your own rewordings, never a line kept as it is; (3) if it still does not fit, stop and tell the candidate which section overflows. Never shrink the font or the margins. |
 
-A re-render of a hand-edited draft runs the same command; on exit 1 or 3, show the candidate the lines and let them fix their draft.
+A re-render of a hand-edited draft runs the same command; on exit 1 or 3, show the candidate the lines and let them fix their draft. When the problem is `the draft is from CV version …, but the current one is …`, the candidate has a new CV since: offer to tailor a new draft (Step 3) instead.
 
 ### Step 7: Re-score
 
@@ -154,7 +155,7 @@ In chat:
 - what was dropped to fit 2 pages, if anything
 - "Open the PDF before you send it. When you send it, save the PDF in `input/candidate/documents/cv/` and run `/ieakaso:cv-parser`: choose **Tailored CV** for this Application, so the tracker records what you sent." (In OpenCode: `/ieakaso-cv-parser`.)
 
-The mode ends there. It never sends the CV.
+Then the Run summary (see the router), as the last thing you print. The mode ends there. It never sends the CV.
 
 ---
 

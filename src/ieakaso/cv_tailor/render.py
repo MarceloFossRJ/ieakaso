@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pymupdf
 
-from ieakaso.cv_tailor.template import Block, Draft
+from ieakaso.cv_tailor.template import Block, Kind, TemplateDraft
 
 MAX_PAGES = 2
 PAGE = pymupdf.paper_rect("a4")
@@ -33,12 +33,21 @@ li { margin: 0 0 1pt 0; }
 a { color: #1a1a1a; text-decoration: none; }
 """
 
-TAGS = {"name": "h1", "section": "h2", "entry": "h3", "role": "h4", "paragraph": "p"}
+TAGS = {Kind.NAME: "h1", Kind.SECTION: "h2", Kind.ENTRY: "h3", Kind.ROLE: "h4", Kind.PARAGRAPH: "p"}
 
 
 @dataclass(frozen=True)
 class Overflow:
     section: str
+
+
+@dataclass(frozen=True)
+class SectionStart:
+    """Where a ## section's heading landed when the draft was laid out."""
+
+    page: int
+    top: float
+    title: str
 
 
 def inline(text: str) -> str:
@@ -51,7 +60,7 @@ def inline(text: str) -> str:
 def to_html(blocks: list[Block]) -> str:
     parts, in_list = [], False
     for block in blocks:
-        if block.kind == "bullet":
+        if block.kind is Kind.BULLET:
             if not in_list:
                 parts.append("<ul>")
                 in_list = True
@@ -68,17 +77,17 @@ def to_html(blocks: list[Block]) -> str:
     return "<body>" + "".join(parts) + "</body>"
 
 
-def _layout(blocks: list[Block]) -> tuple[bytes, list[tuple[int, float, str]]]:
+def _layout(blocks: list[Block]) -> tuple[bytes, list[SectionStart]]:
     """Lay the draft out on as many pages as it needs. Returns the PDF and each ## section's (page, top, title)."""
     story = pymupdf.Story(html=to_html(blocks), user_css=CSS)
     where = pymupdf.Rect(MARGIN_X, MARGIN_TOP, PAGE.width - MARGIN_X, PAGE.height - MARGIN_BOTTOM)
     buffer = io.BytesIO()
     writer = pymupdf.DocumentWriter(buffer)
-    sections: list[tuple[int, float, str]] = []
+    sections: list[SectionStart] = []
 
     def record(position) -> None:  # PyMuPDF wants exactly one argument; `page` comes in through its args
         if position.heading == 2 and position.open_close & 1:
-            sections.append((position.page, position.rect[1], position.text))
+            sections.append(SectionStart(position.page, position.rect[1], position.text.strip()))
 
     page, more = 0, True
     while more:
@@ -93,26 +102,25 @@ def _layout(blocks: list[Block]) -> tuple[bytes, list[tuple[int, float, str]]]:
     return buffer.getvalue(), sections
 
 
-def spilling_section(sections: list[tuple[int, float, str]]) -> str:
+def spilling_section(sections: list[SectionStart]) -> str:
     """The ## section that runs onto page MAX_PAGES + 1: open at the page break, or starting that page."""
     over = MAX_PAGES + 1
-    starts_page = [s for s in sections if s[0] == over and s[1] <= MARGIN_TOP + 1]
-    before = [s for s in sections if s[0] < over]
+    starts_page = [s for s in sections if s.page == over and s.top <= MARGIN_TOP + 1]
+    before = [s for s in sections if s.page < over]
     chosen = starts_page[0] if starts_page else (before[-1] if before else None)
-    return chosen[2].strip() if chosen else "the first section"
+    return chosen.title if chosen else "the first section"
 
 
-def render(draft: Draft, pdf_path: Path) -> int | Overflow:
+def render(draft: TemplateDraft, pdf_path: Path) -> int | Overflow:
     """Write the PDF and return its page count, or return the Overflow and write nothing."""
     data, sections = _layout(draft.blocks)
     with pymupdf.open("pdf", data) as document:
         if document.page_count > MAX_PAGES:
             return Overflow(spilling_section(sections))
-        name = next(block.text for block in draft.blocks if block.kind == "name")
-        date = datetime.fromisoformat(draft.header["drafted"]).strftime("%d/%m/%Y")
+        date = datetime.fromisoformat(draft.header.drafted).strftime("%d/%m/%Y")
         total = document.page_count
         for number, page in enumerate(document, start=1):
-            footer = f"Curriculum Vitae | {name} | {date} | Page {number} of {total}"
+            footer = f"Curriculum Vitae | {draft.name} | {date} | Page {number} of {total}"
             width = pymupdf.get_text_length(footer, fontname="helv", fontsize=7.5)
             page.insert_text(((PAGE.width - width) / 2, FOOTER_Y), footer, fontname="helv", fontsize=7.5)
         document.save(pdf_path, garbage=3, deflate=True)

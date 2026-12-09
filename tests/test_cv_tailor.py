@@ -2,7 +2,7 @@
 
 import io
 import os
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -11,9 +11,10 @@ from tracker_fakes import cv_version, lead, write_db
 from ieakaso.cv_tailor import cli
 
 ID = "acme_senior-backend-engineer_2026-10-10"
-NOW = datetime(2026, 12, 9, 14, 3, 11)  # noqa: DTZ001 - drafts are stamped in local time
-# sha256("2026-12-09T14:03:11")[:5]
-HASH = "afd03"
+NOW = datetime(2026, 12, 9, 14, 3, 11, tzinfo=timezone(timedelta(hours=1)))  # the candidate's local time
+DRAFTED = "2026-12-09T14:03:11+01:00"
+# sha256("2026-12-09T14:03:11+01:00")[:5]
+HASH = "1fceb"
 
 
 @pytest.fixture
@@ -25,12 +26,13 @@ def root(tmp_path: Path) -> Path:
         cv_versions=[cv_version(), cv_version(id="cv_2026-11-02", label="jane_cv_en", captured_at="2026-11-02")],
     )
     (root / "output" / "applications" / ID).mkdir(parents=True)
+    (root / "output" / "applications" / ID / f"{ID}_job-analysis.md").write_text("# Job analysis\n")
     return root
 
 
 def run(root: Path, *argv: str) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
-    code = cli.main(["--root", str(root), *argv], out=out, err=err, now=NOW)
+    code = cli.main(["--root", str(root), *argv], out=out, err=err, now=NOW, cwd=root)
     return code, out.getvalue(), err.getvalue()
 
 
@@ -40,7 +42,7 @@ def test_new_names_the_draft_after_the_current_cv_version_and_prints_its_header(
     assert (code, err) == (0, "")
     assert out.splitlines() == [
         f"output/applications/{ID}/jane_cv_en_20261209_{HASH}.md",
-        f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** 2026-12-09T14:03:11",
+        f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** {DRAFTED}",
     ]
 
 
@@ -77,7 +79,7 @@ def test_latest_without_any_job_analysis_fails(root: Path) -> None:
     code, out, err = run(root, "latest")
 
     assert (code, out) == (2, "")
-    assert "No Application" in err
+    assert "no application has a job analysis yet" in err
 
 
 # A synthetic Parsed CV, as messy as the parser's real output: wrapped lines, odd bullets, a page footer.
@@ -148,7 +150,7 @@ def write_draft(root: Path, body: str = DRAFT_BODY, header: str | None = None, n
     parsed.parent.mkdir(parents=True, exist_ok=True)
     parsed.write_text(PARSED_CV)
     header = header or (
-        f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** 2026-12-09T14:03:11"
+        f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** {DRAFTED}"
     )
     draft = root / "output" / "applications" / ID / (name or f"jane_cv_en_20261209_{HASH}.md")
     draft.write_text(header + "\n" + body)
@@ -165,7 +167,7 @@ def test_check_passes_a_draft_that_follows_the_template_and_the_parsed_cv(root: 
     ("body", "header", "name", "problem"),
     [
         (DRAFT_BODY, "# Jane Example", None, "line 1: the draft must start with its header line"),
-        (DRAFT_BODY, None, "jane_cv_en_20261209_00000.md", "the file name must be jane_cv_en_20261209_afd03.md"),
+        (DRAFT_BODY, None, "jane_cv_en_20261209_00000.md", f"the file name must be jane_cv_en_20261209_{HASH}.md"),
         (DRAFT_BODY.replace("- Cut", "⋄ Cut"), None, None, "line 26: ⋄ is a parser leftover"),
         (DRAFT_BODY.replace("- Cut", "• Cut"), None, None, "line 26: • is a parser leftover"),
         (DRAFT_BODY + "\nCurriculum Vitae | Jane Example | Page 1 of 2\n", None, None, "line 32: a page footer"),
@@ -190,9 +192,7 @@ def test_check_lists_where_a_draft_breaks_the_template(
 def test_check_needs_the_draft_in_its_application_folder(root: Path) -> None:
     draft = write_draft(
         root,
-        header=(
-            "> **Application:** other_app | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** 2026-12-09T14:03:11"
-        ),
+        header=(f"> **Application:** other_app | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** {DRAFTED}"),
     )
 
     assert f"the header names other_app, but the draft is in {ID}/" in run(root, "check", str(draft))[1]
@@ -275,3 +275,101 @@ def test_render_refuses_more_than_two_pages_and_names_the_section_that_spills_ov
     assert code == 3
     assert out.splitlines()[-1] == "over 2 pages: Professional experience runs onto page 3"
     assert not draft.with_suffix(".pdf").exists()
+
+
+def test_new_needs_the_applications_job_analysis(root: Path) -> None:
+    (root / "output" / "applications" / ID / f"{ID}_job-analysis.md").unlink()
+
+    code, out, err = run(root, "new", ID)
+
+    assert (code, out) == (2, "")
+    assert err == f"no job analysis for {ID}: run /ieakaso job-analyzer first\n"
+
+
+def test_new_makes_a_label_safe_for_a_file_name(root: Path) -> None:
+    write_db(
+        root / "db" / "ieakaso_db.json",
+        lead(),
+        cv_versions=[cv_version(id="cv_2026-11-02", label="Jane CV/en (final)", captured_at="2026-11-02")],
+    )
+
+    code, out, _ = run(root, "new", ID)
+
+    path, header = out.splitlines()
+    assert code == 0
+    assert path == f"output/applications/{ID}/Jane-CV-en-final_20261209_{HASH}.md"
+    assert "**CV version:** cv_2026-11-02 (Jane CV/en (final))" in header
+
+
+def test_check_accepts_a_draft_whose_label_holds_brackets(root: Path) -> None:
+    write_db(
+        root / "db" / "ieakaso_db.json",
+        lead(),
+        cv_versions=[cv_version(id="cv_2026-11-02", label="cv (final)", captured_at="2026-11-02")],
+    )
+    draft = write_draft(
+        root,
+        header=f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (cv (final)) | **Drafted:** {DRAFTED}",
+        name=f"cv-final_20261209_{HASH}.md",
+    )
+
+    assert run(root, "check", str(draft)) == (0, f"draft ok: {draft.name}\n", "")
+
+
+def test_check_refuses_a_draft_from_a_cv_version_that_is_no_longer_current(root: Path) -> None:
+    draft = write_draft(
+        root,
+        header=f"> **Application:** {ID} | **CV version:** cv_2026-10-01 (jane_cv_en) | **Drafted:** {DRAFTED}",
+    )
+
+    code, out, _ = run(root, "check", str(draft))
+
+    assert code == 1
+    assert (
+        "the draft is from CV version cv_2026-10-01, but the current one is cv_2026-11-02: tailor a new draft"
+        in out.splitlines()
+    )
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("#### Engineering Manager", "#### Lead", "line 15: Lead is not in the Parsed CV"),  # in "Leadership"
+        ("### Globex | Jun 2010 - Apr 2022", "### Glob | Jun 2010 - Apr 2022", "line 20: Glob is not in the Parsed CV"),
+    ],
+)
+def test_check_matches_heading_parts_as_whole_words(root: Path, old: str, new: str, problem: str) -> None:
+    draft = write_draft(root, DRAFT_BODY.replace(old, new))
+
+    assert problem in run(root, "check", str(draft))[1].splitlines()
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "problem"),
+    [
+        ("- Cut production", "Cut production", "line 26: only ###, #### and - bullets go inside a ## section"),
+        ("- Cut production", "1. Cut production", "line 26: numbered lists are not in the template"),
+        ("- Cut production", "* Cut production", "line 26: only - bullets are in the template"),
+        ("### Acme GmbH | May 2022 - Now", "### Acme GmbH", "line 13: ### needs its dates last: <entry> | <dates>"),
+        (
+            "#### Head of Engineering | Sep 2015 - Apr 2022",
+            "#### Head of Engineering | Globex",
+            "line 22: #### with a | needs its dates last: <title> | <dates>",
+        ),
+    ],
+)
+def test_check_enforces_bullets_and_dated_headings_inside_sections(
+    root: Path, old: str, new: str, problem: str
+) -> None:
+    draft = write_draft(root, DRAFT_BODY.replace(old, new))
+
+    assert problem in run(root, "check", str(draft))[1].splitlines()
+
+
+def test_a_relative_draft_path_is_read_from_the_current_folder(root: Path) -> None:
+    draft = write_draft(root)
+    out, err = io.StringIO(), io.StringIO()
+
+    code = cli.main(["--root", str(root), "check", draft.name], out=out, err=err, now=NOW, cwd=draft.parent)
+
+    assert (code, out.getvalue()) == (0, f"draft ok: {draft.name}\n")
