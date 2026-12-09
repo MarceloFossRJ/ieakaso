@@ -458,3 +458,17 @@ def test_check_still_accepts_a_draft_named_before_the_hour_was_in_the_name(root:
     draft = write_draft(root, name=f"jane_cv_en_20261209_{HASH}.md")
 
     assert run(root, "check", str(draft)) == (0, f"draft ok: {draft.name}\n", "")
+
+
+def test_an_overflowing_re_render_removes_the_drafts_earlier_pdf(root: Path) -> None:
+    # A hand edit that runs over 2 pages must not leave the old PDF next to a draft it no longer matches.
+    draft = write_draft(root)
+    assert run(root, "render", str(draft))[0] == 0
+    write_draft(root, with_short_bullets(200))
+
+    code, out, _ = run(root, "render", str(draft))
+
+    assert code == 3
+    assert f"removed {draft.with_suffix('.pdf').name}: it no longer matches the draft" in out.splitlines()
+    assert out.splitlines()[-1].startswith("over 2 pages: ")
+    assert not draft.with_suffix(".pdf").exists()

@@ -26,7 +26,7 @@ def stamp_hash(drafted: str) -> str:
 def file_stem(label: str, drafted: str) -> str:
     """`<label>_<yyyymmdd>_<hh><hash5>`: the label cut down to what is safe in a file name, the Drafted day, then its
     local hour and the hash with nothing between them."""
-    return f"{_day_stem(label, drafted)}_{drafted[11:13]}{stamp_hash(drafted)}"
+    return f"{_day_stem(label, drafted)}_{datetime.fromisoformat(drafted):%H}{stamp_hash(drafted)}"
 
 
 def accepted_file_stems(label: str, drafted: str) -> tuple[str, ...]:
@@ -36,7 +36,7 @@ def accepted_file_stems(label: str, drafted: str) -> tuple[str, ...]:
 
 def _day_stem(label: str, drafted: str) -> str:
     safe = re.sub(r"[^A-Za-z0-9._-]+", "-", label).strip("-.") or "cv"
-    return f"{safe}_{drafted[:10].replace('-', '')}"
+    return f"{safe}_{datetime.fromisoformat(drafted):%Y%m%d}"
 
 
 def current_version(root: Path) -> dict:

@@ -82,6 +82,7 @@ Write the file at the printed path, in English, in this template:
 ```
 
 - **Header:** line 2 of `new`'s output, as the first line.
+- **The `#` name** as the Parsed CV writes it (`check` matches it there), even when `config.yml` spells it otherwise.
 - **Contact line** from `config.yml`; leave out a field it does not have. Keep a work-permit line the CV states (e.g. "EU Blue Card holder, no sponsorship required") after it.
 - **Sections:** every section of the Parsed CV, in its order, with its title in sentence case (e.g. "PROFESSIONAL EXPERIENCE" → "Professional experience"). Skills-like sections (skills, toolkit, methods, languages) are bullets such as `- **Toolkit:** Python, TypeScript, AWS`.
 - **Inside a `##` section:** only `###` and `####` headings and `-` bullets; contact line, headline and summary go before the first `##`. A `###` always ends in its dates (`<entry> | <dates>`, e.g. `### Executive Coaching | Instituto de Liderança Executiva | 2014`); a `####` has dates only when the CV gives the title its own, and then ends in them.
@@ -111,7 +112,7 @@ It runs `check` first, then writes the PDF next to the draft.
 | 0 | `rendered <name>.pdf: <n> page(s)` | Go on. |
 | 1 | The draft breaks the template, or a heading part is not in the Parsed CV: one line per problem | Fix the draft (never by inventing: copy the heading from the Parsed CV), then run it again. |
 | 2 | The draft or the Parsed CV can't be read (stderr) | Show the message and stop. |
-| 3 | `over 2 pages: <section> runs onto page 3 (<n> lines)`: the text lines past page 2; no PDF written | Make it fit with the **cheapest cut first** (see Fitting 2 pages below), one cut at a time, running `render` after each. |
+| 3 | `over 2 pages: <section> runs onto page 3 (<n> lines)`: the text lines past page 2; no PDF written, and an earlier PDF of this draft is removed (`removed <name>.pdf: …`) | Make it fit with the **cheapest cut first** (see Fitting 2 pages below), one cut at a time, running `render` after each. |
 
 **Fitting 2 pages.** Every cut costs something; make the one that costs least and frees about the lines `render` reports, then render again. The cheapest first:
 
@@ -132,7 +133,7 @@ A re-render of a hand-edited draft runs the same command; on exit 1 or 3, show t
 
 Score the draft with job-analyzer's method (Steps 2 to 6 of `ai/skills/ieakaso/modes/job-analyzer.md`: same weights, risk deductions and knockout cap), with **the draft in the Parsed CV's place** as the only source that counts. This is honest because every added line is Evidence-bank backed: a 🟡 row becomes ✅ or 🟠 when its fact is now on the CV. Start from the Job analysis's Requirement match and Scorecard; change only what the draft changed.
 
-Append this section at the end of the Job analysis, after Next steps. Change nothing else there: the header's Score and Verdict, the Scorecard and the tracker's `analysis` stay those of the reference CV. A new draft appends its own section; a re-score of a re-rendered draft replaces that draft's section.
+Append this section at the end of the Job analysis, after Next steps. Change nothing else there: the header's Score and Verdict, the Scorecard and the tracker's `analysis` stay those of the reference CV. A new draft appends its own section. A re-score of a re-rendered draft replaces that draft's section: the text from its `## Re-score: <draft file name>` line, with the draft's exact file name, up to the next `## ` line or the end of the file; every other section stays as it is.
 
 ```markdown
 ## Re-score: <draft file name>
