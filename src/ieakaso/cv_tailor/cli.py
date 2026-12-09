@@ -17,7 +17,7 @@ own CV version: `cv.md` for the current one, its frozen copy in `cv-versions/` f
 `draft ok: <name>`, or one line per problem.
 render: check, then write the PDF next to the draft (A4, single column, at most 2 pages, footer
 `Curriculum Vitae | <name> | <dd/mm/yyyy> | Page x of y`). Prints `rendered <name>.pdf: <n> page(s)`, or
-`over 2 pages: <section> runs onto page 3` and writes nothing.
+`over 2 pages: <section> runs onto page 3 (<n> lines)`, the text lines past page 2, and writes nothing.
 
 Exit codes: 0 done, 1 the draft has problems (check, render), 2 the Application, the tracker db, a Job analysis, the
 current CV version, the draft or the Parsed CV can't be found or used (message on stderr), 3 the PDF would run over
@@ -33,7 +33,7 @@ from typing import TextIO
 from ieakaso.cv_tailor.check import checked
 from ieakaso.cv_tailor.drafts import latest_application, new_draft
 from ieakaso.cv_tailor.errors import OK, OVERFLOW, PROBLEMS, CvTailorError
-from ieakaso.cv_tailor.render import MAX_PAGES, Overflow, render
+from ieakaso.cv_tailor.render import Overflow, render
 from ieakaso.repo import find_root
 
 
@@ -84,7 +84,7 @@ def _check_or_render(root: Path, path: Path, also_render: bool, out: TextIO) -> 
     pdf = path.with_suffix(".pdf")
     result = render(draft, pdf)
     if isinstance(result, Overflow):
-        print(f"over {MAX_PAGES} pages: {result.section} runs onto page {MAX_PAGES + 1}", file=out)
+        print(result.message, file=out)
         return OVERFLOW
     print(f"rendered {pdf.name}: {result} page{'s' if result > 1 else ''}", file=out)
     return OK

@@ -273,8 +273,26 @@ def test_render_refuses_more_than_two_pages_and_names_the_section_that_spills_ov
     code, out, _ = run(root, "render", str(draft))
 
     assert code == 3
-    assert out.splitlines()[-1] == "over 2 pages: Professional experience runs onto page 3"
+    assert out.splitlines()[-1].startswith("over 2 pages: Professional experience runs onto page 3 (")
     assert not draft.with_suffix(".pdf").exists()
+
+
+def with_short_bullets(count: int) -> str:
+    """The draft with a last section of one-line bullets: past a page break, nothing is kept with them."""
+    return DRAFT_BODY + "\n## Skills\n\n" + "".join(f"- Short line {n}.\n" for n in range(count))
+
+
+def test_render_says_how_many_lines_spill_over(root: Path) -> None:
+    # The most one-line bullets that still fit 2 pages, found by rendering; one more spills exactly one line.
+    fits = 0
+    while run(root, "render", str(write_draft(root, with_short_bullets(fits + 1))))[0] == 0:
+        fits += 1
+    spills = {}
+    for extra in (1, 3):  # one draft file: write and render each in turn
+        spills[extra] = run(root, "render", str(write_draft(root, with_short_bullets(fits + extra))))[1]
+
+    assert spills[1].splitlines()[-1] == "over 2 pages: Skills runs onto page 3 (1 line)"
+    assert spills[3].splitlines()[-1] == "over 2 pages: Skills runs onto page 3 (3 lines)"
 
 
 def test_new_needs_the_applications_job_analysis(root: Path) -> None:

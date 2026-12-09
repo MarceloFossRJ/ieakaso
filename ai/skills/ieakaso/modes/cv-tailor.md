@@ -111,7 +111,20 @@ It runs `check` first, then writes the PDF next to the draft.
 | 0 | `rendered <name>.pdf: <n> page(s)` | Go on. |
 | 1 | The draft breaks the template, or a heading part is not in the Parsed CV: one line per problem | Fix the draft (never by inventing: copy the heading from the Parsed CV), then run it again. |
 | 2 | The draft or the Parsed CV can't be read (stderr) | Show the message and stop. |
-| 3 | `over 2 pages: <section> runs onto page 3`; no PDF written | Make it fit, in this order, running `render` after each change: (1) drop the added bullet you judge to have the **least impact on the match** (which requirement it covers, must before nice, how much it moves the score), one at a time; (2) shorten your own rewordings, never a line kept as it is; (3) if it still does not fit, stop and tell the candidate which section overflows. Never shrink the font or the margins. |
+| 3 | `over 2 pages: <section> runs onto page 3 (<n> lines)`: the text lines past page 2; no PDF written | Make it fit with the **cheapest cut first** (see Fitting 2 pages below), one cut at a time, running `render` after each. |
+
+**Fitting 2 pages.** Every cut costs something; make the one that costs least and frees about the lines `render` reports, then render again. The cheapest first:
+
+| Tier | Cut | What it costs |
+|---|---|---|
+| 1 | Shorten one of your own rewordings without losing a fact or an ad keyword (wordiness, a repeated phrase, a keyword the draft also has elsewhere) | Nothing |
+| 2 | Shorten an added bullet to its core fact, instead of dropping it | Detail, not the fact |
+| 3 | Drop an added bullet that covers only nice-to-haves, or a requirement another line of the draft already meets | Little |
+| 4 | Shorten a rewording so that it loses an ad keyword the draft has nowhere else | Keyword points |
+| 5 | Drop an added bullet that covers a must-have, the least important must-have first | A must-have's evidence |
+| 6 | Stop, and tell the candidate which section overflows and by how many lines | — |
+
+Never shorten or drop a line kept as it is in the Parsed CV, and never shrink the font or the margins. Every cut of tiers 3 to 5 goes into the Re-score's "Not addressed", with why.
 
 A re-render of a hand-edited draft runs the same command; on exit 1 or 3, show the candidate the lines and let them fix their draft. A draft from an older CV version is checked against that version's own Parsed CV, so it still re-renders after a new CV; offer to tailor a new draft (Step 3) when the candidate wants the new CV's content.
 
@@ -164,6 +177,6 @@ Then the Run summary (see the router), as the last thing you print. The mode end
 1. **Light touch.** The candidate's CV, in the ad's words; never a new CV.
 2. **Evidence or nothing.** Every changed or added line has a source marker naming the Parsed CV or an Evidence bank item.
 3. **Headings are facts.** Names, employers, schools, titles and dates come from the Parsed CV, checked by code.
-4. **Two A4 pages.** Fit by dropping your least useful additions, then shortening your own rewordings; never by shrinking the type.
+4. **Two A4 pages.** Fit with the cheapest cut first: wording before facts, nice-to-haves before must-haves; never by shrinking the type.
 5. **The reference score stays.** The re-score is appended; the Job analysis's score, Verdict and tracker record are untouched.
 6. **A draft, not a CV version.** The mode never captures it; the candidate does, through cv-parser, when they send it.

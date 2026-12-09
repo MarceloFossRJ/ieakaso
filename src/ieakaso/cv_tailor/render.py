@@ -39,6 +39,12 @@ TAGS = {Kind.NAME: "h1", Kind.SECTION: "h2", Kind.ENTRY: "h3", Kind.ROLE: "h4", 
 @dataclass(frozen=True)
 class Overflow:
     section: str
+    lines: int  # text lines past the last allowed page, so the cv-tailor mode can size its cut
+
+    @property
+    def message(self) -> str:
+        plural = "line" if self.lines == 1 else "lines"
+        return f"over {MAX_PAGES} pages: {self.section} runs onto page {MAX_PAGES + 1} ({self.lines} {plural})"
 
 
 @dataclass(frozen=True)
@@ -111,12 +117,24 @@ def spilling_section(sections: list[SectionStart]) -> str:
     return chosen.title if chosen else "the first section"
 
 
+def _text_lines(page: pymupdf.Page) -> int:
+    """Visual lines of text on a page: a bullet and its text share one line."""
+    tops = {
+        round(line["bbox"][1])
+        for block in page.get_text("dict")["blocks"]
+        for line in block.get("lines", [])
+        if any(span["text"].strip() for span in line["spans"])
+    }
+    return len(tops)
+
+
 def render(draft: TemplateDraft, pdf_path: Path) -> int | Overflow:
     """Write the PDF and return its page count, or return the Overflow and write nothing."""
     document, sections = _layout(draft.blocks)
     with document:
         if document.page_count > MAX_PAGES:
-            return Overflow(spilling_section(sections))
+            spilled = sum(_text_lines(document[number]) for number in range(MAX_PAGES, document.page_count))
+            return Overflow(spilling_section(sections), spilled)
         date = datetime.fromisoformat(draft.header.drafted).strftime("%d/%m/%Y")
         total = document.page_count
         for number, page in enumerate(document, start=1):
