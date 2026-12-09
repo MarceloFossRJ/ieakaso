@@ -3,10 +3,11 @@
 The cv-tailor mode writes the draft (terms in `CONTEXT.md`, decision in
 `docs/adr/0016-tailored-cv-draft-is-not-a-cv-version.md`); this command does the deterministic parts.
 
-new: print the path of a new draft for the Application (`output/applications/<id>/<label>_<yyyymmdd>_<hash5>.md`,
-named after the current CV version's label; `hash5` is the first 5 hex characters of the SHA-256 of the Drafted
-timestamp, local time with its offset; the label cut down to what is safe in a file name) and, on the next line,
-the header line the draft starts with.
+new: print the path of a new draft for the Application
+(`output/applications/<id>/<label>_<yyyymmdd>_<hh><hash5>.md`: the current CV version's label, cut down to what is
+safe in a file name; the Drafted day and local hour; and the first 5 hex characters of the SHA-256 of the Drafted
+timestamp, local time with its offset) and, on the next line, the header line the draft starts with. check also
+accepts `<label>_<yyyymmdd>_<hash5>.md`, the name of drafts made before the hour was in it.
 latest: print the ID of the Application with the most recent Job analysis (a same-day tie: the most recently changed
 folder), the default when the cv-tailor mode is given no Application.
 check: check the draft against its template (the header line, its file name and folder, a CV version the tracker

@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from ieakaso.cv_tailor.drafts import file_stem, parsed_cv_of
+from ieakaso.cv_tailor.drafts import accepted_file_stems, parsed_cv_of
 from ieakaso.cv_tailor.errors import CvTailorError
 from ieakaso.cv_tailor.template import Block, Kind, TemplateDraft, read
 from ieakaso.layout import PARSED_CV
@@ -44,9 +44,9 @@ def _header_problems(draft: TemplateDraft, path: Path) -> list[str]:
     if header is None:
         return ["line 1: the draft must start with its header line"]
     found = []
-    expected = f"{file_stem(header.label, header.drafted)}.md"
-    if path.name != expected:
-        found.append(f"the file name must be {expected}")
+    names = [f"{stem}.md" for stem in accepted_file_stems(header.label, header.drafted)]
+    if path.name not in names:
+        found.append(f"the file name must be {names[0]}")
     if header.application != path.parent.name:
         found.append(f"the header names {header.application}, but the draft is in {path.parent.name}/")
     return found

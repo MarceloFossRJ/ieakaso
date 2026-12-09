@@ -33,7 +33,7 @@ If the Application has no `<id>_job-analysis.md`, stop and tell the candidate to
 
 ### Step 2: Existing drafts
 
-Drafts are the `.md` files in the Application's folder whose names end in `_<yyyymmdd>_<5 hex characters>.md`. If there are any, ask with a choice question (if your tool has one):
+Drafts are the `.md` files in the Application's folder whose names end in `_<yyyymmdd>_<hh><5 hex characters>.md` (the hour drafted, then a hash; drafts made before the hour was in the name end in `_<yyyymmdd>_<5 hex characters>.md`). If there are any, ask with a choice question (if your tool has one):
 
 - **"Tailor a new draft"**: go on with Step 3; the older drafts stay as they are.
 - **"Re-render <draft>"** (one choice per draft, newest first): the candidate edited that draft by hand. Go to Step 6 with it, then ask whether to re-score it (Step 7 replaces that draft's Re-score section; without a yes, the section stays as it is).

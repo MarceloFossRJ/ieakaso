@@ -41,7 +41,7 @@ def test_new_names_the_draft_after_the_current_cv_version_and_prints_its_header(
 
     assert (code, err) == (0, "")
     assert out.splitlines() == [
-        f"output/applications/{ID}/jane_cv_en_20261209_{HASH}.md",
+        f"output/applications/{ID}/jane_cv_en_20261209_14{HASH}.md",
         f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** {DRAFTED}",
     ]
 
@@ -152,7 +152,7 @@ def write_draft(root: Path, body: str = DRAFT_BODY, header: str | None = None, n
     header = header or (
         f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (jane_cv_en) | **Drafted:** {DRAFTED}"
     )
-    draft = root / "output" / "applications" / ID / (name or f"jane_cv_en_20261209_{HASH}.md")
+    draft = root / "output" / "applications" / ID / (name or f"jane_cv_en_20261209_14{HASH}.md")
     draft.write_text(header + "\n" + body)
     return draft
 
@@ -167,7 +167,7 @@ def test_check_passes_a_draft_that_follows_the_template_and_the_parsed_cv(root: 
     ("body", "header", "name", "problem"),
     [
         (DRAFT_BODY, "# Jane Example", None, "line 1: the draft must start with its header line"),
-        (DRAFT_BODY, None, "jane_cv_en_20261209_00000.md", f"the file name must be jane_cv_en_20261209_{HASH}.md"),
+        (DRAFT_BODY, None, "jane_cv_en_20261209_1400000.md", f"the file name must be jane_cv_en_20261209_14{HASH}.md"),
         (DRAFT_BODY.replace("- Cut", "⋄ Cut"), None, None, "line 26: ⋄ is a parser leftover"),
         (DRAFT_BODY.replace("- Cut", "• Cut"), None, None, "line 26: • is a parser leftover"),
         (DRAFT_BODY + "\nCurriculum Vitae | Jane Example | Page 1 of 2\n", None, None, "line 32: a page footer"),
@@ -315,7 +315,7 @@ def test_new_makes_a_label_safe_for_a_file_name(root: Path) -> None:
 
     path, header = out.splitlines()
     assert code == 0
-    assert path == f"output/applications/{ID}/Jane-CV-en-final_20261209_{HASH}.md"
+    assert path == f"output/applications/{ID}/Jane-CV-en-final_20261209_14{HASH}.md"
     assert "**CV version:** cv_2026-11-02 (Jane CV/en (final))" in header
 
 
@@ -328,7 +328,7 @@ def test_check_accepts_a_draft_whose_label_holds_brackets(root: Path) -> None:
     draft = write_draft(
         root,
         header=f"> **Application:** {ID} | **CV version:** cv_2026-11-02 (cv (final)) | **Drafted:** {DRAFTED}",
-        name=f"cv-final_20261209_{HASH}.md",
+        name=f"cv-final_20261209_14{HASH}.md",
     )
 
     assert run(root, "check", str(draft)) == (0, f"draft ok: {draft.name}\n", "")
@@ -364,7 +364,7 @@ def test_check_refuses_a_cv_version_the_tracker_does_not_have(root: Path) -> Non
     draft = write_draft(
         root,
         header=f"> **Application:** {ID} | **CV version:** cv_1999-01-01 (old) | **Drafted:** {DRAFTED}",
-        name=f"old_20261209_{HASH}.md",
+        name=f"old_20261209_14{HASH}.md",
     )
 
     code, out, _ = run(root, "check", str(draft))
@@ -451,3 +451,10 @@ def test_a_draft_started_from_news_output_passes_check(root: Path) -> None:
     (root / path).write_text(header + "\n" + DRAFT_BODY)
 
     assert run(root, "check", str(root / path)) == (0, f"draft ok: {Path(path).name}\n", "")
+
+
+def test_check_still_accepts_a_draft_named_before_the_hour_was_in_the_name(root: Path) -> None:
+    # Drafts from before the hour was added are named <label>_<yyyymmdd>_<hash5>; a re-render must still work.
+    draft = write_draft(root, name=f"jane_cv_en_20261209_{HASH}.md")
+
+    assert run(root, "check", str(draft)) == (0, f"draft ok: {draft.name}\n", "")
