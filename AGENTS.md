@@ -14,6 +14,7 @@ Ieakaso is mostly at the design stage: the product runs through the `/ieakaso` s
 - **Cover letter assembler** (`cover_letter/`): builds the Cover letter and its review log from the Round files, so no draft or Review text enters the main conversation; `echoes` lists a draft's possible Echoes for the agents to judge.
 - **Evidence bank stamp** (`evidence_bank/`): writes and checks the Evidence bank's Sources section, so the agents work from the bank, not the Personal knowledge base (ADR 0008).
 - **Letter context** (`letter_context/`): the parts of the Job analysis and the Company research the Applicant Agent and the Seasoned Recruiter read (ADR 0011). Its parsing follows the templates in `ai/skills/ieakaso/modes/job-analyzer.md`: change both together.
+- **CV tailor** (`cv_tailor/`): checks, renders Tailored CV drafts (ADR 0016).
 - **Candidate answer** (`candidate_answer/`): appends the candidate's own answer to one of their memory files, word for word, with their permission (ADR 0010).
 - **Viewer** (`viewer/`): the Textual app over the tracker, `ieakaso-view` from any terminal (ADR 0013). It edits records, never creates or deletes them, and writes only through the tracker. Tests drive it with Textual's pilot on temp dbs.
 - **Remembered repo** (`repo/`): finds the repo (`find_root`, `locate`) and remembers it for `ieakaso-view` in `repo.toml` in the config folder; init runs `remember` on every run.

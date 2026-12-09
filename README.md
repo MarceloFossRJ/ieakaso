@@ -103,6 +103,14 @@ Alongside the analysis it writes the evidence bank the cover letter agents work 
 
 Then it researches the company: what it does, its product and latest releases, its financial moment (funding, acquisitions, profit, layoffs), its culture, what employees say about it, how much impact the Position can have, and red flags. Every fact has a dated source from the last 24 months; anything it can't find says "Not found". It runs on its own for Top applicant and Apply, and asks first for Stretch and Don't apply. The report is saved as `<id>_company-research.md` and reused for 30 days. It never changes the score.
 
+To turn the "CV under-sells" suggestions into a CV for that job:
+
+```
+/ieakaso cv-tailor [<application-id>]
+```
+
+Without an argument it offers the application you analysed last. It starts from your current CV version and changes it lightly: the headline, the summary and the bullets in the ad's words, and at most three bullets added from the evidence bank. Every role, title and date stays as on your CV, and the code checks them against it. Each changed line carries a hidden note saying where it comes from. It is saved in the application's folder as `<cv label>_<yyyymmdd>_<hash>.md`, with a single-column PDF of at most two A4 pages under the same name. It then re-scores the application with that CV and adds the new score at the end of the job analysis, keeping the original score. It is a draft: if you send it, save the PDF in `input/candidate/documents/cv/` and pick **Tailored CV** for the application, so the tracker records what you sent.
+
 When the job is worth it, write the cover letter:
 
 ```
@@ -195,7 +203,8 @@ Ieakaso learns from every application it follows and folds what it learns back i
 - **Interview prep flow.** Guidance from first call to offer. The recruiter screening and hiring-manager interview preps are done (`interview-prep`), and any stage can be practised (`mock-interview`); preps for later stages (panel, technical) are next.
 - **Still open?** Check that a job ad is still live, and spot reposts, before you write a word.
 - **Richer fit score.** Score the position against your LinkedIn profile too. You can override the score.
-- **CV and form answers.** Rewrite the CV for each job ad and draft answers for every field of the application form.
+- **Form answers.** Draft answers for every field of the application form.
+- **More from CV tailoring.** A Tailored CV draft in the ad's language, and cv-parser recognising a sent draft by its name instead of asking.
 - **Who do I talk to?** Find the hiring manager or recruiter and draft a note. It never sends it.
 - **What should I learn?** After a run of rejections, name the gap.
 - **OpenCode usage.** The token summary and status line, in OpenCode too.
