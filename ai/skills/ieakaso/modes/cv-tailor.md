@@ -113,7 +113,7 @@ It runs `check` first, then writes the PDF next to the draft.
 | 2 | The draft or the Parsed CV can't be read (stderr) | Show the message and stop. |
 | 3 | `over 2 pages: <section> runs onto page 3`; no PDF written | Make it fit, in this order, running `render` after each change: (1) drop the added bullet you judge to have the **least impact on the match** (which requirement it covers, must before nice, how much it moves the score), one at a time; (2) shorten your own rewordings, never a line kept as it is; (3) if it still does not fit, stop and tell the candidate which section overflows. Never shrink the font or the margins. |
 
-A re-render of a hand-edited draft runs the same command; on exit 1 or 3, show the candidate the lines and let them fix their draft. When the problem is `the draft is from CV version …, but the current one is …`, the candidate has a new CV since: offer to tailor a new draft (Step 3) instead.
+A re-render of a hand-edited draft runs the same command; on exit 1 or 3, show the candidate the lines and let them fix their draft. A draft from an older CV version is checked against that version's own Parsed CV, so it still re-renders after a new CV; offer to tailor a new draft (Step 3) when the candidate wants the new CV's content.
 
 ### Step 7: Re-score
 

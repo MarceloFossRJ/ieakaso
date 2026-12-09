@@ -79,7 +79,7 @@ def test_latest_without_any_job_analysis_fails(root: Path) -> None:
     code, out, err = run(root, "latest")
 
     assert (code, out) == (2, "")
-    assert "no application has a job analysis yet" in err
+    assert "no Application has a Job analysis yet" in err
 
 
 # A synthetic Parsed CV, as messy as the parser's real output: wrapped lines, odd bullets, a page footer.
@@ -283,7 +283,7 @@ def test_new_needs_the_applications_job_analysis(root: Path) -> None:
     code, out, err = run(root, "new", ID)
 
     assert (code, out) == (2, "")
-    assert err == f"no job analysis for {ID}: run /ieakaso job-analyzer first\n"
+    assert err == f"no Job analysis for {ID}: run /ieakaso job-analyzer first\n"
 
 
 def test_new_makes_a_label_safe_for_a_file_name(root: Path) -> None:
@@ -316,19 +316,70 @@ def test_check_accepts_a_draft_whose_label_holds_brackets(root: Path) -> None:
     assert run(root, "check", str(draft)) == (0, f"draft ok: {draft.name}\n", "")
 
 
-def test_check_refuses_a_draft_from_a_cv_version_that_is_no_longer_current(root: Path) -> None:
+def test_check_reads_an_older_draft_against_its_own_cv_versions_parsed_cv(root: Path) -> None:
+    # The draft is from cv_2026-10-01, whose frozen Parsed CV still names "Globex"; the current one says "Globex Corp".
+    frozen = root / "input" / "parsed-documents" / "cv-versions" / "cv_2026-10-01.md"
+    frozen.parent.mkdir(parents=True, exist_ok=True)
+    frozen.write_text(PARSED_CV)
+    draft = write_draft(
+        root,
+        header=f"> **Application:** {ID} | **CV version:** cv_2026-10-01 (jane_cv_en) | **Drafted:** {DRAFTED}",
+    )
+    (root / "input" / "parsed-documents" / "cv.md").write_text(PARSED_CV.replace("GLOBEX", "INITECH"))
+
+    assert run(root, "check", str(draft)) == (0, f"draft ok: {draft.name}\n", "")
+
+
+def test_check_refuses_a_cv_version_it_has_no_parsed_cv_for(root: Path) -> None:
     draft = write_draft(
         root,
         header=f"> **Application:** {ID} | **CV version:** cv_2026-10-01 (jane_cv_en) | **Drafted:** {DRAFTED}",
     )
 
+    code, out, err = run(root, "check", str(draft))
+
+    assert (code, out) == (2, "")
+    assert err == "no Parsed CV for CV version cv_2026-10-01: input/parsed-documents/cv-versions/cv_2026-10-01.md\n"
+
+
+def test_check_refuses_a_cv_version_the_tracker_does_not_have(root: Path) -> None:
+    draft = write_draft(
+        root,
+        header=f"> **Application:** {ID} | **CV version:** cv_1999-01-01 (old) | **Drafted:** {DRAFTED}",
+        name=f"old_20261209_{HASH}.md",
+    )
+
     code, out, _ = run(root, "check", str(draft))
 
     assert code == 1
-    assert (
-        "the draft is from CV version cv_2026-10-01, but the current one is cv_2026-11-02: tailor a new draft"
-        in out.splitlines()
-    )
+    assert "the header names CV version cv_1999-01-01, which the tracker does not have" in out.splitlines()
+
+
+def test_check_refuses_bullets_before_the_first_section(root: Path) -> None:
+    draft = write_draft(root, DRAFT_BODY.replace("**Engineering Leadership", "- **Engineering Leadership"))
+
+    assert "line 7: - bullets go inside a ## section" in run(root, "check", str(draft))[1].splitlines()
+
+
+def test_render_keeps_a_link_with_a_query_string_intact(root: Path) -> None:
+    import pymupdf
+
+    url = "https://www.linkedin.com/in/jane?trk=a&lipi=b"
+    draft = write_draft(root, DRAFT_BODY.replace("+49 170 0000000", f"+49 170 0000000 \u00b7 [LinkedIn]({url})"))
+
+    assert run(root, "render", str(draft))[0] == 0
+    with pymupdf.open(draft.with_suffix(".pdf")) as document:
+        assert [link["uri"] for link in document[0].get_links()] == [url]
+
+
+def test_render_writes_a_footer_name_beyond_latin_1(root: Path) -> None:
+    name = "\u0141ucja Dvo\u0159\u00e1k"
+    (root / "input" / "parsed-documents").mkdir(parents=True, exist_ok=True)
+    draft = write_draft(root, DRAFT_BODY.replace("# Jane Example", f"# {name}"))
+    (root / "input" / "parsed-documents" / "cv.md").write_text(PARSED_CV.replace("Jane Example", name))
+
+    assert run(root, "render", str(draft))[0] == 0
+    assert f"Curriculum Vitae | {name} | 09/12/2026 | Page 1 of 1" in flat(pdf_pages(draft.with_suffix(".pdf"))[0])
 
 
 @pytest.mark.parametrize(

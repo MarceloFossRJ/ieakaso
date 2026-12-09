@@ -9,10 +9,11 @@ timestamp, local time with its offset; the label cut down to what is safe in a f
 the header line the draft starts with.
 latest: print the ID of the Application with the most recent Job analysis (a same-day tie: the most recently changed
 folder), the default when the cv-tailor mode is given no Application.
-check: check the draft against its template (the header line, its file name and folder, its CV version still the
-current one, one # line, only ###, #### and - bullets inside ## sections, ### and dated #### headings ending in their
+check: check the draft against its template (the header line, its file name and folder, a CV version the tracker
+has, one # line, - bullets and ###, #### headings only inside ## sections, ### and dated #### headings ending in their
 dates, no parser leftovers, page footers, tables or numbered lists, source markers on one line) and each part of its
-#, ### and #### headings against the Parsed CV, as whole words (case, dashes and line wraps aside). Prints
+#, ### and #### headings, as whole words (case, dashes and line wraps aside), against the Parsed CV of the draft's
+own CV version: `cv.md` for the current one, its frozen copy in `cv-versions/` for an older one. Prints
 `draft ok: <name>`, or one line per problem.
 render: check, then write the PDF next to the draft (A4, single column, at most 2 pages, footer
 `Curriculum Vitae | <name> | <dd/mm/yyyy> | Page x of y`). Prints `rendered <name>.pdf: <n> page(s)`, or

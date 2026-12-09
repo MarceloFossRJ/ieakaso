@@ -45,10 +45,19 @@ MARKERS = {kind.value: kind for kind in Kind if kind is not Kind.PARAGRAPH}
 
 @dataclass(frozen=True)
 class Header:
+    """The draft's first line: its Application, the CV version it was drafted from, and when. `HEADER` reads it."""
+
     application: str
     version: str
     label: str
     drafted: str
+
+    @property
+    def line(self) -> str:
+        return (
+            f"> **Application:** {self.application} | **CV version:** {self.version} ({self.label}) "
+            f"| **Drafted:** {self.drafted}"
+        )
 
 
 @dataclass(frozen=True)

@@ -5,7 +5,6 @@ The header line and the source markers are left out. The footer reads
 """
 
 import html
-import io
 import re
 from dataclasses import dataclass
 from datetime import datetime
@@ -18,7 +17,8 @@ from ieakaso.cv_tailor.template import Block, Kind, TemplateDraft
 MAX_PAGES = 2
 PAGE = pymupdf.paper_rect("a4")
 MARGIN_X, MARGIN_TOP, MARGIN_BOTTOM = 48, 42, 52
-FOOTER_Y = PAGE.height - 28
+FOOTER = pymupdf.Rect(MARGIN_X, PAGE.height - 36, PAGE.width - MARGIN_X, PAGE.height - 20)
+FOOTER_CSS = "* { font-family: sans-serif; font-size: 7.5pt; text-align: center; color: #1a1a1a; }"
 
 CSS = """
 * { font-family: sans-serif; }
@@ -50,11 +50,22 @@ class SectionStart:
     title: str
 
 
+LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
 def inline(text: str) -> str:
-    """The template's inline Markdown: **bold** and [text](url)."""
-    text = html.escape(text, quote=False)
-    text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
-    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{html.escape(m[2])}">{m[1]}</a>', text)
+    """The template's inline Markdown: **bold** and [text](url), each piece of text escaped once."""
+
+    def bold(piece: str) -> str:
+        return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(piece, quote=False))
+
+    out, last = [], 0
+    for link in LINK.finditer(text):
+        out.append(bold(text[last : link.start()]))
+        out.append(f'<a href="{html.escape(link[2])}">{bold(link[1])}</a>')
+        last = link.end()
+    out.append(bold(text[last:]))
+    return "".join(out)
 
 
 def to_html(blocks: list[Block]) -> str:
@@ -70,36 +81,25 @@ def to_html(blocks: list[Block]) -> str:
             parts.append("</ul>")
             in_list = False
         tag = TAGS[block.kind]
-        text = " · ".join(part.strip() for part in block.text.split("|")) if tag in ("h3", "h4") else block.text
+        text = " \u00b7 ".join(block.parts) if block.kind in (Kind.ENTRY, Kind.ROLE) else block.text
         parts.append(f"<{tag}>{inline(text)}</{tag}>")
     if in_list:
         parts.append("</ul>")
     return "<body>" + "".join(parts) + "</body>"
 
 
-def _layout(blocks: list[Block]) -> tuple[bytes, list[SectionStart]]:
-    """Lay the draft out on as many pages as it needs. Returns the PDF and each ## section's (page, top, title)."""
+def _layout(blocks: list[Block]) -> tuple[pymupdf.Document, list[SectionStart]]:
+    """Lay the draft out on as many pages as it needs, links kept. Returns the PDF and where each ## section starts."""
     story = pymupdf.Story(html=to_html(blocks), user_css=CSS)
     where = pymupdf.Rect(MARGIN_X, MARGIN_TOP, PAGE.width - MARGIN_X, PAGE.height - MARGIN_BOTTOM)
-    buffer = io.BytesIO()
-    writer = pymupdf.DocumentWriter(buffer)
     sections: list[SectionStart] = []
 
-    def record(position) -> None:  # PyMuPDF wants exactly one argument; `page` comes in through its args
+    def record(position) -> None:
         if position.heading == 2 and position.open_close & 1:
-            sections.append(SectionStart(position.page, position.rect[1], position.text.strip()))
+            sections.append(SectionStart(position.page_num, position.rect[1], position.text.strip()))
 
-    page, more = 0, True
-    while more:
-        page += 1
-        device = writer.begin_page(PAGE)
-        more, _ = story.place(where)
-
-        story.element_positions(record, {"page": page})
-        story.draw(device)
-        writer.end_page()
-    writer.close()
-    return buffer.getvalue(), sections
+    document = story.write_with_links(lambda rect_num, filled: (PAGE, where, None), positionfn=record)
+    return document, sections
 
 
 def spilling_section(sections: list[SectionStart]) -> str:
@@ -113,15 +113,14 @@ def spilling_section(sections: list[SectionStart]) -> str:
 
 def render(draft: TemplateDraft, pdf_path: Path) -> int | Overflow:
     """Write the PDF and return its page count, or return the Overflow and write nothing."""
-    data, sections = _layout(draft.blocks)
-    with pymupdf.open("pdf", data) as document:
+    document, sections = _layout(draft.blocks)
+    with document:
         if document.page_count > MAX_PAGES:
             return Overflow(spilling_section(sections))
         date = datetime.fromisoformat(draft.header.drafted).strftime("%d/%m/%Y")
         total = document.page_count
         for number, page in enumerate(document, start=1):
-            footer = f"Curriculum Vitae | {draft.name} | {date} | Page {number} of {total}"
-            width = pymupdf.get_text_length(footer, fontname="helv", fontsize=7.5)
-            page.insert_text(((PAGE.width - width) / 2, FOOTER_Y), footer, fontname="helv", fontsize=7.5)
+            footer = html.escape(f"Curriculum Vitae | {draft.name} | {date} | Page {number} of {total}")
+            page.insert_htmlbox(FOOTER, f"<p>{footer}</p>", css=FOOTER_CSS)  # Story fonts: any script the body has
         document.save(pdf_path, garbage=3, deflate=True)
         return total

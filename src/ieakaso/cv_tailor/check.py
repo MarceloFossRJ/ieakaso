@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from ieakaso.cv_tailor.drafts import current_version, file_stem
+from ieakaso.cv_tailor.drafts import file_stem, parsed_cv_of
 from ieakaso.cv_tailor.errors import CvTailorError
 from ieakaso.cv_tailor.template import Block, Kind, TemplateDraft, read
 from ieakaso.layout import PARSED_CV
@@ -20,13 +20,17 @@ def checked(root: Path, path: Path) -> tuple[TemplateDraft, list[str]]:
         text = path.read_text(encoding="utf-8")
     except OSError as error:
         raise CvTailorError(f"{path} can't be read: {error}") from error
-    try:
-        parsed_cv = normalise((root / PARSED_CV).read_text(encoding="utf-8"))
-    except OSError as error:
-        raise CvTailorError(f"no parsed cv at {PARSED_CV}: run /ieakaso cv-parser first") from error
     draft = read(text)
-    found = _header_problems(root, draft, path) + _template_problems(draft) + _fact_problems(draft, parsed_cv)
-    return draft, found
+    found = _header_problems(draft, path) + _template_problems(draft)
+    base = parsed_cv_of(root, draft.header.version) if draft.header else PARSED_CV
+    if base is None:
+        found.append(f"the header names CV version {draft.header.version}, which the tracker does not have")
+        return draft, found
+    try:
+        parsed_cv = normalise((root / base).read_text(encoding="utf-8"))
+    except OSError as error:
+        raise CvTailorError(f"no Parsed CV at {base}: run /ieakaso cv-parser first") from error
+    return draft, found + _fact_problems(draft, parsed_cv)
 
 
 def normalise(text: str) -> str:
@@ -35,7 +39,7 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
-def _header_problems(root: Path, draft: TemplateDraft, path: Path) -> list[str]:
+def _header_problems(draft: TemplateDraft, path: Path) -> list[str]:
     header = draft.header
     if header is None:
         return ["line 1: the draft must start with its header line"]
@@ -45,11 +49,6 @@ def _header_problems(root: Path, draft: TemplateDraft, path: Path) -> list[str]:
         found.append(f"the file name must be {expected}")
     if header.application != path.parent.name:
         found.append(f"the header names {header.application}, but the draft is in {path.parent.name}/")
-    current = current_version(root)["id"]
-    if header.version != current:
-        found.append(
-            f"the draft is from CV version {header.version}, but the current one is {current}: tailor a new draft"
-        )
     return found
 
 
@@ -62,6 +61,8 @@ def _template_problems(draft: TemplateDraft) -> list[str]:
             in_section = True
         elif block.kind in (Kind.ENTRY, Kind.ROLE) and not in_section:
             found.append(f"line {block.line}: {block.kind} before the first ## section")
+        elif block.kind is Kind.BULLET and not in_section:
+            found.append(f"line {block.line}: - bullets go inside a ## section")
     if sum(block.kind is Kind.NAME for block in draft.blocks) != 1:
         found.append("the draft needs one # line, the candidate's name")
     return found
@@ -74,9 +75,10 @@ def _line_problems(block: Block, in_section: bool) -> list[str]:
         found.append("a source marker must open and close on one line")
     if PAGE_FOOTER.search(text):
         found.append("a page footer")
-    if block.kind is Kind.ENTRY and (len(block.parts) < 2 or not YEAR.search(block.parts[-1])):
+    dated = YEAR.search(block.parts[-1]) is not None
+    if block.kind is Kind.ENTRY and (len(block.parts) < 2 or not dated):
         found.append("### needs its dates last: <entry> | <dates>")
-    if block.kind is Kind.ROLE and len(block.parts) > 1 and not YEAR.search(block.parts[-1]):
+    if block.kind is Kind.ROLE and len(block.parts) > 1 and not dated:
         found.append("#### with a | needs its dates last: <title> | <dates>")
     if block.kind is Kind.PARAGRAPH:
         found += _paragraph_problems(text, in_section)
