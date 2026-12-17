@@ -48,6 +48,10 @@ _Avoid_: CV revision, CV edition, CV release
 A CV version the candidate made for one Application, such as a version in another language or one shaped for that Job ad. It belongs to that Application only and never becomes the current version.
 _Avoid_: custom CV, job-specific CV, CV variant
 
+**Tailored CV draft**:
+A CV that Ieakaso drafts for one Application from one CV version, rewording it toward the Job ad's terms and adding only facts the Evidence bank holds. It names the CV version it was drafted from. It is a draft, not a CV version: it becomes a Tailored CV only when the candidate sends it and Ieakaso captures it.
+_Avoid_: personalised CV, generated CV, CV rewrite
+
 **LinkedIn profile**:
 The candidate's LinkedIn profile, saved as PDF in `input/candidate/documents/linkedin/`. A Source document; part of the Personal knowledge base through its Parsed document.
 _Avoid_: LinkedIn export, LinkedIn PDF
